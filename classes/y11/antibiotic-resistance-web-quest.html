@@ -1,0 +1,369 @@
+---
+title: "Antibiotic Resistance Web Quest"
+description: "Five research missions and a petri-dish simulator: how bacteria evolve resistance, why it matters and what we can do."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Antibiotic resistance web quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab notebook for Year 11 working on their own; plain, direct, no scare tactics.
+   IDEA: each mission is a page of the lab book; the centrepiece is a live agar plate where pupils treat an infection.
+   COLOUR: warm agar cream, deep teal ink, antibiotic-disc red accent. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f3ea,#10191a);--ink:light-dark(#12302f,#e6f0ee);--mut:light-dark(#4b6462,#9fb6b3);
+--card:light-dark(#fffdf8,#172425);--line:light-dark(#dcd3bf,#2c3d3e);--agar:light-dark(#f3e2b3,#3a3320);
+--acc:light-dark(#0f6e6a,#5fd0c6);--accT:light-dark(#fff,#0e1a1a);--red:light-dark(#c0392b,#ff7a6b);
+--ok:light-dark(#1b7f4b,#4fd18b);--bad:light-dark(#b3261e,#ff8a80);--okbg:light-dark(#e6f4ec,#13301f);--badbg:light-dark(#fbe9e7,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:800px;margin:0 auto;padding:24px 18px 72px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.12;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.1rem)}h2{font-size:1.5rem}h3{font-size:1.1rem;margin-top:1em}
+p{margin:.5em 0}a{color:var(--acc);font-weight:700}
+.lead{color:var(--mut);max-width:62ch}
+.kicker{font-weight:700;color:var(--red);letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;margin-bottom:6px}
+.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+@media(max-width:620px){.hero{grid-template-columns:1fr}.hero svg{justify-self:center}}
+.score{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);font-weight:700;display:flex;gap:10px;align-items:center}
+.pips{display:flex;gap:6px}.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}.pips i.on{background:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:22px}
+.go{margin:10px 0;padding:10px 14px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 8px 8px 0}
+.go ul{margin:4px 0 0;padding-left:20px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:440px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.9rem;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+input[type=number],input[type=text]{width:130px}
+textarea{width:100%;min-height:96px}
+.ok{border-color:var(--ok)!important;background:var(--okbg)}.bad{border-color:var(--bad)!important;background:var(--badbg)}
+button{font:inherit;font-weight:700;background:var(--acc);color:var(--accT);border:0;border-radius:6px;padding:8px 16px;cursor:pointer;margin:10px 8px 0 0}
+button.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{margin-top:8px;font-weight:700}.msg.ok{color:var(--ok);background:none}.msg.bad{color:var(--bad);background:none}
+.ans{display:none;margin-top:10px;padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg)}
+.ans.show{display:block}
+.lab{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:18px;align-items:start;margin-top:12px}
+@media(max-width:640px){.lab{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block}
+.dish{max-width:300px;margin:0 auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.85rem;color:var(--mut);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.85rem;color:var(--mut)}
+.stats b{display:block;font-size:1.3rem;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.log{font-size:.9rem;color:var(--mut);min-height:1.6em}
+.steps{list-style:none;padding:0;margin:10px 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.steps select{flex:none}
+.note{font-size:.9rem;color:var(--mut)}
+footer{margin-top:34px;font-size:.85rem;color:var(--mut);text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+<div>
+<div class="kicker">Year 11 Biology · Web quest</div>
+<h1>Antibiotic resistance</h1>
+<p class="lead">In 1928 penicillin changed medicine. Today some bacteria shrug it off. Your job is to find out how that happened, why it matters, and what we can do about it. Use the websites in each mission, then check your answers.</p>
+</div>
+<svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true">
+<circle cx="85" cy="85" r="80" fill="var(--agar)" stroke="var(--ink)" stroke-width="3"/>
+<circle cx="85" cy="85" r="72" fill="none" stroke="var(--line)" stroke-width="2"/>
+<g fill="var(--mut)" opacity=".55">
+<circle cx="40" cy="60" r="3"/><circle cx="50" cy="44" r="2.5"/><circle cx="34" cy="90" r="3"/><circle cx="45" cy="118" r="3"/><circle cx="62" cy="134" r="2.5"/><circle cx="120" cy="132" r="3"/><circle cx="135" cy="110" r="2.5"/><circle cx="138" cy="70" r="3"/><circle cx="118" cy="40" r="2.5"/><circle cx="96" cy="30" r="3"/><circle cx="70" cy="32" r="2.5"/><circle cx="30" cy="74" r="2"/>
+</g>
+<circle cx="85" cy="85" r="34" fill="var(--card)" opacity=".75"/>
+<circle cx="85" cy="85" r="10" fill="#fff" stroke="var(--red)" stroke-width="3"/>
+<g fill="var(--red)"><circle cx="66" cy="70" r="3.5"/><circle cx="72" cy="66" r="3"/><circle cx="69" cy="62" r="2.5"/></g>
+</svg>
+</div>
+
+<div class="score" role="status"><span id="score">Missions complete: 0 of 5</span><span class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></span></div>
+
+<!-- MISSION 1 -->
+<section id="m1">
+<h2>Mission 1: What do antibiotics actually do?</h2>
+<p>Antibiotics are drugs that kill bacteria or stop them from growing. They do <strong>not</strong> work on viruses. Find out who discovered the first antibiotic, then decide which infections antibiotics can treat.</p>
+<div class="go">Where to look:
+<ul>
+<li><a href="https://www.nhs.uk/conditions/antibiotics/" target="_blank" rel="noopener">NHS: Antibiotics</a> — what they are used for and what they are not.</li>
+<li><a href="https://en.wikipedia.org/wiki/Alexander_Fleming" target="_blank" rel="noopener">Wikipedia: Alexander Fleming</a> — the discovery of penicillin.</li>
+<li>For each disease, search for its name plus "caused by" to find out whether it is a bacterium, virus or fungus.</li>
+</ul></div>
+<p>Who discovered penicillin? <input type="text" id="q1a" aria-label="Scientist who discovered penicillin" style="width:200px"> In what year? <input type="number" id="q1b" aria-label="Year penicillin was discovered"></p>
+<div class="wrap"><table><thead><tr><th>Disease</th><th>Caused by</th><th>Will antibiotics help?</th></tr></thead><tbody id="t1"></tbody></table></div>
+<button id="b1">Check Mission 1</button>
+<div class="msg" id="r1" aria-live="polite"></div>
+</section>
+
+<!-- MISSION 2 -->
+<section id="m2">
+<h2>Mission 2: Watch evolution happen</h2>
+<p>Scientists at Harvard built a petri dish more than a metre long. The edges had no antibiotic, and each band towards the middle had more. Then they let <em>E. coli</em> loose and filmed it for about 11 days.</p>
+<div class="go">Where to look:
+<ul>
+<li><a href="https://vimeo.com/180908160" target="_blank" rel="noopener">The Evolution of Bacteria on a "Mega-Plate" Petri Dish</a> (Harvard Medical School, about 2 minutes). <a href="https://hms.harvard.edu/news/bugs-screen" target="_blank" rel="noopener">Read the story behind it</a>.</li>
+</ul></div>
+<p>Put these steps in order (1 = first) to explain what you saw.</p>
+<ol class="steps" id="t2"></ol>
+<button id="b2">Check Mission 2</button>
+<div class="msg" id="r2" aria-live="polite"></div>
+</section>
+
+<!-- LAB -->
+<section id="lab">
+<div class="kicker">Lab bench</div>
+<h2>Treat the infection yourself</h2>
+<p>Each dot is a bacterium. Its colour shows how resistant it is. A course of antibiotics is <strong>7 daily doses</strong>, and the drug builds up in the body over the first few days. Your immune system can mop up an infection once only a few bacteria are left.</p>
+<div class="lab">
+<div>
+<div class="dish"><canvas id="dish" width="600" height="600" role="img" aria-label="Petri dish of bacteria coloured by resistance"></canvas></div>
+<div class="legend"><span style="--c:#4f9d69">susceptible</span><span style="--c:#e0a526">partly resistant</span><span style="--c:#c0392b">resistant</span></div>
+</div>
+<div>
+<div class="stats"><div>Day<b id="sDay">0</b></div><div>Bacteria<b id="sN">0</b></div><div>Resistant<b id="sR">0%</b></div></div>
+<canvas id="chart" width="700" height="260" role="img" aria-label="Graph of number of bacteria and percentage resistant against time"></canvas>
+<div class="legend"><span style="--c:var(--ink)">number of bacteria</span><span style="--c:var(--red)">% resistant</span></div>
+<p class="log" id="log" aria-live="polite">Patient infected. Choose a treatment.</p>
+<button id="full">Full 7-day course</button><button class="alt" id="early">Stop after 3 days ("I feel better")</button><button class="alt" id="wait">Wait 1 day, no drug</button><button class="alt" id="reset">New patient</button>
+</div>
+</div>
+<h3>Experiment</h3>
+<p class="note">Run each treatment at least twice on a new patient. If you stop early, let the infection come back, then try a full course again. What happens to the resistant percentage?</p>
+<p>Write what you found and explain it using the words <em>mutation</em>, <em>survive</em> and <em>reproduce</em>.</p>
+<textarea id="labA" aria-label="What you found in the simulation"></textarea>
+<button class="alt" id="labB">Show model answer</button>
+<div class="ans" id="labR"><strong>Model answer:</strong> With the full course the bacteria were all killed, or so few were left that the immune system cleared them. When the course was stopped after 3 days, the bacteria that survived were mostly the partly resistant ones, because random mutations had already made them harder to kill. They reproduced and passed on their resistance, so the returning infection had a much higher percentage of resistant bacteria and the second course worked less well. This is natural selection.</div>
+</section>
+
+<!-- MISSION 3 -->
+<section id="m3">
+<h2>Mission 3: Who is speeding it up?</h2>
+<p>Resistance is natural, but people make it happen faster. Decide whether each action <strong>speeds up</strong> resistance or <strong>slows it down</strong>.</p>
+<div class="go">Where to look:
+<ul>
+<li><a href="https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance" target="_blank" rel="noopener">WHO fact sheet: Antimicrobial resistance</a></li>
+<li><a href="https://www.nhs.uk/conditions/antibiotics/antibiotic-antimicrobial-resistance/" target="_blank" rel="noopener">NHS: Antibiotic resistance</a></li>
+</ul></div>
+<div class="wrap"><table><thead><tr><th>Action</th><th>Effect</th></tr></thead><tbody id="t3"></tbody></table></div>
+<button id="b3">Check Mission 3</button>
+<div class="msg" id="r3" aria-live="polite"></div>
+</section>
+
+<!-- MISSION 4 -->
+<section id="m4">
+<h2>Mission 4: How big is the problem?</h2>
+<p>Use the WHO fact sheet and other trusted sources to find these facts.</p>
+<div class="go">Where to look:
+<ul>
+<li><a href="https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance" target="_blank" rel="noopener">WHO fact sheet: Antimicrobial resistance</a> — look in the key facts at the top.</li>
+<li><a href="https://www.nhs.uk/conditions/mrsa/" target="_blank" rel="noopener">NHS: MRSA</a></li>
+<li><a href="https://www.who.int/health-topics/antimicrobial-resistance" target="_blank" rel="noopener">WHO: Antimicrobial resistance topic page</a></li>
+</ul></div>
+<div class="wrap"><table><thead><tr><th>Question</th><th>Your answer</th></tr></thead><tbody>
+<tr><td>How many deaths around the world were <strong>directly</strong> caused by bacterial antimicrobial resistance in 2019? (in millions)</td><td><input type="number" step="any" id="q4a" aria-label="Deaths in millions"></td></tr>
+<tr><td>In how many deaths in 2019 did it play a part? (in millions)</td><td><input type="number" step="any" id="q4b" aria-label="Deaths contributed to, in millions"></td></tr>
+<tr><td>MRSA is a well-known "superbug". What does the <strong>S</strong> stand for?</td><td><select id="q4c" data-a="Staphylococcus" aria-label="What the S in MRSA stands for"><option value="">choose</option><option>Salmonella</option><option>Staphylococcus</option><option>Streptococcus</option><option>Superbug</option></select></td></tr>
+<tr><td>MRSA is resistant to which antibiotic, named in its title?</td><td><select id="q4d" data-a="methicillin" aria-label="Antibiotic named in MRSA"><option value="">choose</option><option>amoxicillin</option><option>methicillin</option><option>penicillin</option><option>vancomycin</option></select></td></tr>
+<tr><td>Microorganisms that are resistant to many drugs are often called what?</td><td><input type="text" id="q4e" aria-label="Nickname for resistant microorganisms"></td></tr>
+</tbody></table></div>
+<button id="b4">Check Mission 4</button>
+<div class="msg" id="r4" aria-live="polite"></div>
+</section>
+
+<!-- MISSION 5 -->
+<section id="m5">
+<h2>Mission 5: Make the case for Seychelles</h2>
+<p>The Ministry of Health wants a short message for a poster in pharmacies and clinics on Praslin and Mahé. Write <strong>three or four sentences</strong> that tell the public what antibiotic resistance is and give <strong>two things</strong> people can do to slow it down.</p>
+<div class="go">Where to look:
+<ul>
+<li><a href="https://www.e-bug.eu/" target="_blank" rel="noopener">e-Bug</a> — health education about microbes and antibiotics.</li>
+<li><a href="https://www.who.int/campaigns/world-amr-awareness-week" target="_blank" rel="noopener">WHO: World AMR Awareness Week</a> — slogans and campaign ideas.</li>
+</ul></div>
+<textarea id="a5" aria-label="Your poster message"></textarea>
+<button class="alt" id="b5">Show example</button>
+<div class="ans" id="r5"><strong>Example:</strong> Antibiotics are precious. Every time they are used, bacteria have a chance to evolve resistance, and resistant infections are much harder to treat. Do not ask for antibiotics for colds or flu, because these are caused by viruses. If you are prescribed antibiotics, finish the whole course and never share leftover tablets.
+<p class="note">Check yours has: what resistance is · why it matters · two clear actions.</p>
+<label><input type="checkbox" id="c5"> My message has all three. I have improved it.</label></div>
+</section>
+
+<!-- EXAM -->
+<section id="ex">
+<h2>Exam practice</h2>
+<p>A doctor prescribes an antibiotic to a patient. The patient stops taking the antibiotic after a few days because they feel better.</p>
+<p><strong>(a)</strong> Explain how this could lead to a population of bacteria that is resistant to the antibiotic. <span class="note">[4]</span></p>
+<textarea aria-label="Exam answer part a"></textarea>
+<p><strong>(b)</strong> Suggest <strong>one</strong> reason why doctors should not prescribe antibiotics for the common cold. <span class="note">[1]</span></p>
+<textarea aria-label="Exam answer part b" style="min-height:60px"></textarea>
+<button class="alt" id="bx">Show mark scheme</button>
+<div class="ans" id="rx"><strong>(a) Any four from:</strong>
+<ul>
+<li>there is variation in the bacteria population;</li>
+<li>some bacteria have a (random) mutation that makes them resistant;</li>
+<li>the antibiotic kills the non-resistant / susceptible bacteria first;</li>
+<li>stopping early means resistant bacteria survive;</li>
+<li>survivors reproduce (asexually / by binary fission);</li>
+<li>pass on the allele / gene for resistance to offspring;</li>
+<li>so the proportion of resistant bacteria increases (natural selection).</li>
+</ul>
+<strong>(b)</strong> The cold is caused by a virus, and antibiotics do not affect viruses / using them unnecessarily increases the chance of resistance developing.</div>
+</section>
+
+<footer>liniver.com · Year 11 · Antibiotic resistance web quest</footer>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var done={};
+function mark(n,ok){done[n]=ok;var k=0;var pips=$("pips").children;for(var i=1;i<=5;i++){var on=!!done[i];pips[i-1].className=on?"on":"";if(on)k++}$("score").textContent="Missions complete: "+k+" of 5"}
+function fb(id,ok,txt){var e=$(id);e.className="msg "+(ok?"ok":"bad");e.textContent=txt}
+function opts(list){return '<option value="">choose</option>'+list.map(function(o){return "<option>"+o+"</option>"}).join("")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* Mission 1 */
+var m1=[["Tuberculosis (TB)","bacterium","yes"],["Common cold","virus","no"],["Influenza (flu)","virus","no"],["Strep throat","bacterium","yes"],["Athlete's foot","fungus","no"],["COVID-19","virus","no"],["Cholera","bacterium","yes"]];
+$("t1").innerHTML=m1.map(function(r,i){return "<tr><td>"+r[0]+'</td><td><select data-a="'+r[1]+'" aria-label="'+r[0]+' caused by">'+opts(["bacterium","virus","fungus"])+'</select></td><td><select data-a="'+r[2]+'" aria-label="Will antibiotics help '+r[0]+'">'+opts(["yes","no"])+"</select></td></tr>"}).join("");
+$("b1").onclick=function(){
+  var g=0,t=0;
+  var a=$("q1a"),okA=/fleming/i.test(a.value);a.className=okA?"ok":"bad";t++;if(okA)g++;
+  var b=$("q1b"),okB=parseInt(b.value,10)===1928;b.className=okB?"ok":"bad";t++;if(okB)g++;
+  $("t1").querySelectorAll("select").forEach(function(s){var ok=s.value===s.dataset.a;s.className=ok?"ok":"bad";t++;if(ok)g++});
+  var all=g===t;
+  fb("r1",all,all?"All correct. Antibiotics only work on bacteria, so they are useless against colds, flu and COVID.":g+" of "+t+" correct. Check the red boxes. Remember: antibiotics only affect bacteria.");
+  mark(1,all);
+};
+
+/* Mission 2: ordering */
+var m2=["The bacteria spread across the agar with no antibiotic.","They stop at the edge of the first band of antibiotic.","A random mutation gives one bacterium resistance.","The resistant bacterium survives and reproduces in the antibiotic band.","Its offspring inherit the resistance and spread into the band.","Further mutations let some reach bands with even more antibiotic."];
+var order=shuffle(m2.map(function(s,i){return i}));
+$("t2").innerHTML=order.map(function(i){return '<li><select data-a="'+(i+1)+'" aria-label="Position of step: '+m2[i]+'">'+opts(["1","2","3","4","5","6"])+"</select><span>"+m2[i]+"</span></li>"}).join("");
+$("b2").onclick=function(){
+  var s=$("t2").querySelectorAll("select"),g=0;
+  s.forEach(function(x){var ok=x.value===x.dataset.a;x.className=ok?"ok":"bad";if(ok)g++});
+  var all=g===s.length;
+  fb("r2",all,all?"Correct. That is natural selection in about 11 days.":g+" of "+s.length+" in the right place. Think: what has to happen before a bacterium can survive the antibiotic?");
+  mark(2,all);
+};
+
+/* Mission 3 */
+var m3=[["Taking antibiotics for a cold or flu","speeds up"],["Stopping a course early because you feel better","speeds up"],["Giving antibiotics to healthy farm animals to make them grow faster","speeds up"],["Sharing leftover antibiotics with a friend","speeds up"],["Buying antibiotics without a prescription","speeds up"],["Washing hands and keeping hospitals clean","slows down"],["Doctors testing which bacterium is causing an infection before prescribing","slows down"],["Getting vaccinated so fewer infections need treating","slows down"],["Finishing the full course exactly as prescribed","slows down"]];
+var m3s=shuffle(m3);
+$("t3").innerHTML=m3s.map(function(r){return "<tr><td>"+r[0]+'</td><td><select data-a="'+r[1]+'" aria-label="'+r[0]+'">'+opts(["speeds up","slows down"])+"</select></td></tr>"}).join("");
+$("b3").onclick=function(){
+  var s=$("t3").querySelectorAll("select"),g=0;
+  s.forEach(function(x){var ok=x.value===x.dataset.a;x.className=ok?"ok":"bad";if(ok)g++});
+  var all=g===s.length;
+  fb("r3",all,all?"All correct. Every unnecessary use of antibiotics gives resistant bacteria an advantage.":g+" of "+s.length+" correct. Ask yourself: does this expose bacteria to antibiotics without killing them all?");
+  mark(3,all);
+};
+
+/* Mission 4 */
+function near(v,t){var x=parseFloat(v);return !isNaN(x)&&Math.abs(x-t)<=t*0.05}
+$("b4").onclick=function(){
+  var g=0;
+  var a=$("q4a"),oa=near(a.value,1.27);a.className=oa?"ok":"bad";if(oa)g++;
+  var b=$("q4b"),ob=near(b.value,4.95);b.className=ob?"ok":"bad";if(ob)g++;
+  ["q4c","q4d"].forEach(function(id){var e=$(id),ok=e.value===e.dataset.a;e.className=ok?"ok":"bad";if(ok)g++});
+  var e=$("q4e"),oe=/super\s*bugs?/i.test(e.value);e.className=oe?"ok":"bad";if(oe)g++;
+  var all=g===5;
+  fb("r4",all,all?"All correct. MRSA = methicillin-resistant Staphylococcus aureus.":g+" of 5 correct. For the numbers, look for the key facts box on the WHO fact sheet (1.27 million direct; 4.95 million contributed).");
+  mark(4,all);
+};
+
+$("b5").onclick=function(){$("r5").classList.add("show")};
+$("c5").onchange=function(){mark(5,this.checked)};
+$("bx").onclick=function(){$("rx").classList.add("show")};
+$("labB").onclick=function(){$("labR").classList.add("show")};
+
+/* ---------- Petri dish simulation ---------- */
+var G=22,CAP=0,cells=[],day=0,hist=[],busy=false,cleared=false;
+var slots=[];
+(function(){for(var y=0;y<G;y++)for(var x=0;x<G;x++){var dx=x-(G-1)/2,dy=y-(G-1)/2;if(dx*dx+dy*dy<=(G/2-.3)*(G/2-.3))slots.push([x,y])}CAP=slots.length})();
+function newPatient(){
+  cells=new Array(CAP).fill(null);
+  for(var i=0;i<CAP;i++){if(Math.random()<0.55){var r=0.05+Math.random()*0.1;if(Math.random()<0.04)r=0.35+Math.random()*0.2;cells[i]=r}}
+  day=0;hist=[];cleared=false;record();draw();
+  log("New patient infected. Choose a treatment.");setBtns(false);
+}
+function count(){var n=0,res=0;for(var i=0;i<CAP;i++)if(cells[i]!==null){n++;if(cells[i]>=0.5)res++}return [n,res]}
+function step(dose){
+  var C=dose?Math.min(1,0.35+0.15*dose):0; // drug builds up in the body over the first few doses
+  // reproduce into empty slots
+  var empty=[],occ=[];for(var i=0;i<CAP;i++)(cells[i]===null?empty:occ).push(i);
+  occ=shuffle(occ);
+  for(var k=0;k<occ.length&&empty.length;k++){
+    if(Math.random()<0.6){var j=empty.splice(Math.floor(Math.random()*empty.length),1)[0];var r=cells[occ[k]];if(Math.random()<0.06)r=Math.min(1,r+Math.random()*0.2);cells[j]=r}
+  }
+  // antibiotic
+  if(C>0)for(var i2=0;i2<CAP;i2++){var c=cells[i2];if(c!==null&&Math.random()<Math.max(0,Math.min(0.95,(C-c)*1.6)))cells[i2]=null}
+  // immune system mops up small populations
+  var n=count()[0];
+  if(n>0&&n<6){for(var i3=0;i3<CAP;i3++)if(cells[i3]!==null&&Math.random()<0.7)cells[i3]=null}
+  day++;record();
+  if(count()[0]===0)cleared=true;
+}
+function record(){var c=count();hist.push([c[0],c[0]?c[1]/c[0]*100:0]);if(hist.length>60)hist.shift()}
+function colour(r){return r>=0.5?"#c0392b":r>=0.25?"#e0a526":"#4f9d69"}
+var probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+function css(v){probe.style.color="var("+v+")";return getComputedStyle(probe).color||"#888"}
+function draw(){
+  var cv=$("dish"),x=cv.getContext("2d"),W=cv.width,s=W/G;
+  x.clearRect(0,0,W,W);
+  x.fillStyle=css("--agar");x.beginPath();x.arc(W/2,W/2,W/2-4,0,7);x.fill();
+  x.lineWidth=6;x.strokeStyle=css("--ink");x.stroke();
+  for(var i=0;i<CAP;i++)if(cells[i]!==null){x.fillStyle=colour(cells[i]);x.beginPath();x.arc((slots[i][0]+.5)*s,(slots[i][1]+.5)*s,s*0.38,0,7);x.fill()}
+  var c=count();$("sDay").textContent=day;$("sN").textContent=c[0];$("sR").textContent=(c[0]?Math.round(c[1]/c[0]*100):0)+"%";
+  chart();
+}
+function chart(){
+  var cv=$("chart"),x=cv.getContext("2d"),W=cv.width,H=cv.height,p=30;
+  x.clearRect(0,0,W,H);x.strokeStyle=css("--line");x.lineWidth=2;x.strokeRect(p,10,W-p-10,H-p-10);
+  x.fillStyle=css("--mut");x.font="20px system-ui";x.fillText("time →",W-90,H-6);
+  if(hist.length<2)return;
+  var n=hist.length,dx=(W-p-10)/Math.max(n-1,1);
+  function line(idx,max,col){x.strokeStyle=col;x.lineWidth=4;x.beginPath();hist.forEach(function(h,i){var X=p+i*dx,Y=10+(H-p-10)*(1-h[idx]/max);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+  line(0,CAP,css("--ink"));line(1,100,css("--red"));
+}
+function log(t){$("log").textContent=t}
+function setBtns(b){busy=b;["full","early","wait","reset"].forEach(function(id){$(id).disabled=b&&id!=="reset"})}
+function run(doses,extra,done){
+  setBtns(true);var i=0,total=doses+extra;
+  var fast=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function tick(){
+    if(i>=total||cleared){setBtns(false);done();return}
+    step(i<doses?i+1:0);draw();i++;
+    log((i<=doses?"Dose "+i+" of "+doses:"No antibiotic, day "+(i-doses))+"…");
+    setTimeout(tick,fast?20:450);
+  })();
+}
+$("full").onclick=function(){if(busy)return;run(7,0,function(){
+  var c=count();
+  if(cleared)log("Infection cleared after "+day+" days. The full course killed the bacteria before resistance could take over.");
+  else log("Course finished but "+c[0]+" bacteria are left, "+Math.round(c[1]/(c[0]||1)*100)+"% resistant. Resistance has taken hold — this antibiotic no longer works well.");
+})};
+$("early").onclick=function(){if(busy)return;run(3,5,function(){
+  var c=count();
+  if(cleared)log("Lucky this time: the infection cleared anyway. Try it on a new patient.");
+  else log("The patient felt better, stopped, and the infection came back: "+Math.round(c[1]/(c[0]||1)*100)+"% are now resistant. Try a full course now and see what happens.");
+})};
+$("wait").onclick=function(){if(busy)return;run(0,1,function(){log(cleared?"No bacteria left.":"One day passes. The bacteria keep reproducing.")})};
+$("reset").onclick=function(){if(busy)return;newPatient()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+newPatient();
+})();
+</script>
+</body>
+</html>
