@@ -1,0 +1,443 @@
+---
+title: "Exothermic and Endothermic Reactions"
+description: "45-minute ICT lesson for 0654: virtual temperature lab, energy diagrams, sorting, quiz and exit ticket, plus an open-ended research task."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exothermic and endothermic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain-spoken lab worksheet for 14–16 year olds; short sentences.
+   IDEA: a lab bench with two beakers and thermometers — heat going OUT vs heat coming IN.
+   PICTURE: hero beakers with heat arrows; a working virtual thermometer; a live energy diagram.
+   COLOUR and TYPE: white bench, hot red-orange for exo, ice blue for endo, ink black. Lexend titles, Atkinson Hyperlegible body.
+   LAYOUT: lesson strip of timed steps, then one band per step, each with one task. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--panel:light-dark(#f2f4f6,#1a2027);--line:light-dark(#d5dade,#2e3740);
+--ink:light-dark(#121619,#eef1f3);--soft:light-dark(#4b555d,#a9b3bb);
+--hot:light-dark(#d9480f,#ff7a3d);--hotbg:light-dark(#fff0e8,#3a1a0c);
+--cold:light-dark(#1764c4,#5aa8ff);--coldbg:light-dark(#e8f2ff,#0d2238);
+--ok:light-dark(#1d7a3c,#5fd58a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.2vw,52px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:20px}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--panel)}
+.hot{color:var(--hot)}.cold{color:var(--cold)}
+.mins{display:inline-block;font:700 14px Lexend,sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 12px;margin-bottom:10px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+nav b{font-family:Lexend;margin-right:4px;color:var(--soft)}
+@media(max-width:900px){nav{position:static}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+.lede{font-size:19px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.def{border-radius:14px;padding:16px 18px}
+.def.e{background:var(--hotbg)}.def.n{background:var(--coldbg)}
+.def h3{margin-bottom:4px}.def p{margin:0;font-size:16px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.big2{grid-template-columns:1fr}}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}
+button.e{border-color:var(--hot);color:var(--hot)}button.n{border-color:var(--cold);color:var(--cold)}
+button.e.on{background:var(--hot);color:#fff}button.n.on{background:var(--cold);color:#fff}
+.task{border-left:5px solid var(--ink);padding:4px 0 4px 16px;margin:14px 0 20px;font-weight:700}
+.predict{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
+.alt .card{background:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fb{min-height:1.6em;font-weight:700;margin-top:8px}
+.fb.y{color:var(--ok)}.fb.x{color:var(--bad)}
+@media(max-width:600px){.predict{grid-template-columns:1fr}}
+.lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.rx{display:grid;gap:8px}
+.rx button{text-align:left;font-weight:400;border-width:1px;border-color:var(--line)}
+.rx button.sel{border:2px solid var(--ink);font-weight:700}
+.bench{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.bench svg{width:110px;height:300px}
+.read{font:700 clamp(40px,7vw,64px)/1 Lexend,sans-serif;white-space:nowrap}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;margin-top:18px;background:var(--bg)}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
+th{font:700 15px Lexend,sans-serif}
+td.n{text-align:right;white-space:nowrap}
+select{font:16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:6px 8px;border-radius:8px;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+.tick{font-weight:700;white-space:nowrap}
+.diag{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.diag svg{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+@media(max-width:760px){.diag{grid-template-columns:1fr}}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.sort .card p{font-weight:700;margin-bottom:10px}
+.sort .card.y{border:2px solid var(--ok)}.sort .card.x{border:2px solid var(--bad)}
+.q{margin-bottom:18px}.q p{font-weight:700}
+.score{font:700 22px Lexend,sans-serif}
+textarea{width:100%;font:16px/1.5 "Atkinson Hyperlegible",sans-serif;min-height:64px;padding:10px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);color:var(--ink)}
+label{font-weight:700;display:block;margin:14px 0 6px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.words div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.words b{display:block;font-family:Lexend}
+details{margin-top:18px;border:2px dashed var(--soft);border-radius:14px;padding:12px 16px}
+summary{font:700 18px Lexend,sans-serif;cursor:pointer;min-height:32px}
+.rq{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rq button{text-align:left;font-weight:400;border-width:1px;border-color:var(--line);padding:14px 16px;height:100%}
+.rq button b{display:block;font-family:Lexend;margin-bottom:4px}
+.rq button.sel{border:3px solid var(--ink)}
+.steps{margin:0 0 6px;padding-left:1.3em}.steps li{margin-bottom:6px}
+.crit{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:6px 0}
+.crit input{width:22px;height:22px;flex:none;margin-top:2px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(6px);opacity:.2}to{transform:translateY(-14px);opacity:1}}
+@keyframes dn{from{transform:translateY(-14px);opacity:.2}to{transform:translateY(6px);opacity:1}}
+.wout{animation:up 1.6s ease-in-out infinite alternate}.win{animation:dn 1.6s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.wout,.win{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="scroll">
+<a href="#start"><b>1</b>Starter</a>
+<a href="#ideas"><b>2</b>Key ideas</a>
+<a href="#lab"><b>3</b>Virtual lab</a>
+<a href="#diagrams"><b>4</b>Energy diagrams</a>
+<a href="#sort"><b>5</b>Sort it</a>
+<a href="#quiz"><b>6</b>Quiz</a>
+<a href="#exit"><b>7</b>Exit ticket</a>
+<a href="#research"><b>8</b>Research task</a>
+</div></nav>
+
+<header class="band" id="ideas-top">
+<div class="wrap hero">
+<div>
+<span class="mins">IGCSE Co-ordinated Sciences 0654 · 45 minutes</span>
+<h1>Does the reaction give out heat or take it in?</h1>
+<p class="lede">Some reactions make things <b class="hot">hotter</b>. Some make things <b class="cold">colder</b>. Today you will find out why, test reactions in a virtual lab, and read energy diagrams.</p>
+<div class="big2">
+<div class="def e"><h3 class="hot">Exothermic</h3><p><b>Ex</b>it. Thermal energy goes <b>out</b> to the surroundings. The temperature goes <b>up</b>.</p></div>
+<div class="def n"><h3 class="cold">Endothermic</h3><p><b>En</b>ter. Thermal energy comes <b>in</b> from the surroundings. The temperature goes <b>down</b>.</p></div>
+</div>
+</div>
+<svg viewBox="0 0 520 380" role="img" aria-label="Two beakers. Left: heat arrows point out and the thermometer is high. Right: heat arrows point in and the thermometer is low.">
+<defs>
+<linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#e8590c"/></linearGradient>
+<linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#3a86d8"/></linearGradient>
+<g id="beaker"><path d="M0 0h120v170a14 14 0 0 1-14 14H14A14 14 0 0 1 0 170z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M-8 0h136" stroke="currentColor" stroke-width="4"/></g>
+<path id="arr" d="M0 0v-34M-9-24l9-12 9 12" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+<ellipse cx="260" cy="350" rx="240" ry="14" fill="currentColor" opacity=".08"/>
+<g style="color:var(--ink)">
+<rect x="62" y="210" width="112" height="118" rx="10" fill="url(#gh)"/>
+<use href="#beaker" x="58" y="150"/>
+<rect x="346" y="210" width="112" height="118" rx="10" fill="url(#gc)"/>
+<use href="#beaker" x="342" y="150"/>
+<!-- thermometers -->
+<rect x="140" y="70" width="18" height="220" rx="9" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>
+<rect x="145" y="100" width="8" height="190" rx="4" fill="var(--hot)"/><circle cx="149" cy="296" r="14" fill="var(--hot)" stroke="currentColor" stroke-width="3"/>
+<rect x="424" y="70" width="18" height="220" rx="9" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>
+<rect x="429" y="240" width="8" height="50" rx="4" fill="var(--cold)"/><circle cx="433" cy="296" r="14" fill="var(--cold)" stroke="currentColor" stroke-width="3"/>
+</g>
+<g class="wout" stroke="var(--hot)"><use href="#arr" x="50" y="140"/><use href="#arr" x="100" y="118"/><use href="#arr" x="200" y="140" transform="rotate(30 200 140)"/><use href="#arr" x="30" y="250" transform="rotate(-90 30 250)"/></g>
+<g class="win" stroke="var(--cold)"><use href="#arr" x="370" y="100" transform="rotate(180 370 100)"/><use href="#arr" x="410" y="80" transform="rotate(180 405 100)"/><use href="#arr" x="500" y="250" transform="rotate(-90 500 250)"/><use href="#arr" x="320" y="120" transform="rotate(150 320 120)"/></g>
+<text x="118" y="30" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="24" fill="var(--hot)">heat OUT</text>
+<text x="402" y="30" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="24" fill="var(--cold)">heat IN</text>
+</svg>
+</div>
+</header>
+
+<section class="band alt" id="start"><div class="wrap">
+<span class="mins">Step 1 · 5 min</span>
+<h2>Starter: hot or cold?</h2>
+<p>A hand warmer and an instant ice pack both work by a chemical change inside. Predict before you look.</p>
+<div class="predict" id="pred"></div>
+</div></section>
+
+<section class="band" id="ideas"><div class="wrap">
+<span class="mins">Step 2 · 8 min</span>
+<h2>Key ideas</h2>
+<p>The <b>surroundings</b> means everything around the reaction: the water, the test tube, the thermometer, the air, your hand.</p>
+<p>We cannot see energy. We <b>measure the temperature</b> of the surroundings to tell what is happening.</p>
+<div class="predict">
+<div class="card"><h3 class="hot">Exothermic reaction</h3><p>Transfers thermal energy <b>to</b> the surroundings.</p><p>Temperature of the surroundings <b>increases</b>.</p><p class="small">Examples: burning fuels (combustion), respiration, acid + alkali (neutralisation), metals + acids.</p></div>
+<div class="card"><h3 class="cold">Endothermic reaction</h3><p>Takes in thermal energy <b>from</b> the surroundings.</p><p>Temperature of the surroundings <b>decreases</b>.</p><p class="small">Examples: photosynthesis, thermal decomposition, citric acid + sodium hydrogencarbonate.</p></div>
+</div>
+<p class="task">Copy both boxes into your book. Underline the words "to", "from", "increases" and "decreases".</p>
+<div class="words">
+<div><b>Exothermic</b>gives out thermal energy; gets hotter</div>
+<div><b>Endothermic</b>takes in thermal energy; gets colder</div>
+<div><b>Surroundings</b>everything around the reaction</div>
+<div><b>Thermal energy</b>heat energy</div>
+<div><b>Reaction pathway diagram</b>energy diagram for a reaction</div>
+</div>
+</div></section>
+
+<section class="band alt" id="lab"><div class="wrap">
+<span class="mins">Step 3 · 12 min</span>
+<h2>Virtual lab: measure the temperature</h2>
+<p class="task">Pick a reaction. Press <i>Mix</i>. Watch the thermometer. Then choose exothermic or endothermic in the table and press <i>Check my table</i>.</p>
+<div class="lab">
+<div>
+<div class="rx" id="rx"></div>
+</div>
+<div class="bench">
+<svg viewBox="0 0 110 300" aria-hidden="true">
+<rect x="40" y="10" width="30" height="250" rx="15" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+<g stroke="var(--soft)" stroke-width="2" id="ticks"></g>
+<rect id="merc" x="48" y="140" width="14" height="140" rx="7" fill="var(--soft)"/>
+<circle id="bulb" cx="55" cy="276" r="20" fill="var(--soft)" stroke="var(--ink)" stroke-width="3"/>
+</svg>
+<div>
+<div class="small" id="rname">Choose a reaction</div>
+<div class="read" id="temp">22.0 °C</div>
+<p class="small" id="tchg">Start temperature: 22.0 °C</p>
+<button class="pri" id="mix" disabled>Mix</button>
+</div>
+</div>
+</div>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Reaction</th><th>Start (°C)</th><th>End (°C)</th><th>Change (°C)</th><th>Exo or endo?</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="chk">Check my table</button><span class="fb" id="tfb"></span></div>
+<p class="small">Readings are made-up sample values, rounded, to show the pattern. Real results depend on amounts and concentrations.</p>
+</div></section>
+
+<section class="band" id="diagrams"><div class="wrap">
+<span class="mins">Step 4 · 8 min</span>
+<h2>Reading energy diagrams</h2>
+<div class="diag">
+<svg viewBox="0 0 560 360" id="dg" role="img" aria-label="Reaction pathway diagram"></svg>
+<div>
+<div class="row"><button class="e on" id="dExo">Exothermic</button><button class="n" id="dEndo">Endothermic</button></div>
+<p id="dtxt" style="margin-top:14px"></p>
+<p class="task">Rule: look where the products are.<br>Products <span class="hot">lower</span> → exothermic. Products <span class="cold">higher</span> → endothermic.</p>
+<button class="pri" id="test">Test me: which is this?</button>
+<div class="row" id="tans" style="margin-top:10px" hidden><button class="e" data-a="exo">Exothermic</button><button class="n" data-a="endo">Endothermic</button></div>
+<div class="fb" id="dfb"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="sort"><div class="wrap">
+<span class="mins">Step 5 · 5 min</span>
+<h2>Sort it</h2>
+<p class="task">For each one, choose exothermic or endothermic.</p>
+<div class="sort" id="cards"></div>
+<p class="score" id="sscore" style="margin-top:14px"></p>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+<span class="mins">Step 6 · 5 min</span>
+<h2>Quick quiz</h2>
+<div id="qz"></div>
+<div class="row"><button class="pri" id="qchk">Mark my quiz</button><button id="qre">Try again</button></div>
+<p class="score" id="qscore" style="margin-top:12px"></p>
+
+<details>
+<summary>Challenge: for students going further</summary>
+<p style="margin-top:10px"><b>Enthalpy change, ΔH</b>, is the energy transferred. Exothermic: ΔH is <b class="hot">negative</b>. Endothermic: ΔH is <b class="cold">positive</b>.</p>
+<p><b>Activation energy, E<sub>a</sub></b>, is the smallest energy particles need to collide and react. It is the "hill" on the diagram. Tick "Show activation energy" on the diagram below.</p>
+<p><b>Bonds:</b> breaking bonds takes in energy (endothermic). Making bonds gives out energy (exothermic). If making the new bonds gives out more energy than breaking the old ones took in, the reaction is exothermic.</p>
+<label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" id="ea" style="width:22px;height:22px"> Show activation energy and ΔH on the Step 4 diagram</label>
+<p class="task">Explain why burning methane is exothermic. Use the words <i>breaking</i>, <i>making</i> and <i>bonds</i>.</p>
+</details>
+</div></section>
+
+<section class="band alt" id="exit"><div class="wrap">
+<span class="mins">Step 7 · 2 min</span>
+<h2>Exit ticket</h2>
+<p>Finish each sentence. Then press Copy and paste it where your teacher asks.</p>
+<label for="x1">In an exothermic reaction, the temperature of the surroundings…</label><textarea id="x1"></textarea>
+<label for="x2">An example of an endothermic reaction is…</label><textarea id="x2"></textarea>
+<label for="x3">On an energy diagram, I can tell a reaction is exothermic because…</label><textarea id="x3"></textarea>
+<div class="row" style="margin-top:12px"><button class="pri" id="cp">Copy my answers</button><span class="fb" id="cpfb"></span></div>
+</div></section>
+
+<section class="band" id="research"><div class="wrap">
+<span class="mins">Step 8 · research task</span>
+<h2>Research task: hot and cold in the real world</h2>
+<p>Now use what you know. Choose <b>one</b> question below. There is no single right answer. Find out, think, and decide.</p>
+<div class="rq" id="rq"></div>
+
+<div class="predict" style="margin-top:20px">
+<div class="card">
+<h3>How to research</h3>
+<ol class="steps">
+<li>Read your question. Write down what you already know.</li>
+<li>Search with short words, for example <i>"self-heating can chemistry"</i> or <i>"instant cold pack how it works"</i>.</li>
+<li>Use good sites: BBC Bitesize, RSC Education, the Science Museum, or a company's own product page.</li>
+<li>Write notes <b>in your own words</b>. Write where each fact came from.</li>
+<li>Decide your answer. Give a reason for it.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Make one of these</h3>
+<ul class="steps">
+<li>A one-page poster</li>
+<li>A short report (half a page to one page)</li>
+<li>Three or four slides</li>
+<li>A two-minute talk for the class</li>
+</ul>
+<h3 style="margin-top:14px">Your work must</h3>
+<div id="crit"></div>
+</div>
+</div>
+
+<h3 style="margin-top:24px">Sentence starters</h3>
+<div class="words">
+<div>This reaction is exothermic / endothermic because…</div>
+<div>The temperature of the surroundings goes up / down, so…</div>
+<div>I chose … because…</div>
+<div>One problem with this is…</div>
+<div>I found this information on…</div>
+</div>
+
+<label for="rnotes">My research notes</label>
+<textarea id="rnotes" style="min-height:180px" placeholder="My question:&#10;What I already know:&#10;What I found out (and where):&#10;My answer and why:"></textarea>
+<div class="row" style="margin-top:12px"><button class="pri" id="rcp">Copy my notes</button><span class="fb" id="rcpfb"></span></div>
+
+<details>
+<summary>Challenge: go deeper</summary>
+<p style="margin-top:10px">Compare two products, for example two hand warmers that use different chemicals. Which gives out more energy? Which is safer? Which is better for the environment? Use numbers from your research if you can find them, and say how sure you are.</p>
+</details>
+</div></section>
+
+<footer>Supports IGCSE Co-ordinated Sciences 0654: energy changes in reactions (exothermic, endothermic, reaction pathway diagrams). Challenge boxes cover supplement content. The research task can run as homework or a follow-up lesson.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Step 1 predict */
+const P=[{n:'Hand warmer',a:'exo',w:'Right. It gives out heat to your hands, so it is exothermic.'},{n:'Instant ice pack',a:'endo',w:'Right. It takes heat in from your skin, so it feels cold. Endothermic.'}];
+$('#pred').innerHTML=P.map((p,i)=>`<div class="card"><h3>${p.n}</h3><p>When it starts working, does it feel hot or cold?</p><div class="row"><button class="e" data-i="${i}" data-a="exo">Hot</button><button class="n" data-i="${i}" data-a="endo">Cold</button></div><div class="fb" id="pf${i}"></div></div>`).join('');
+$('#pred').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.i],f=$('#pf'+b.dataset.i);
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ const ok=b.dataset.a===p.a;f.className='fb '+(ok?'y':'x');f.textContent=ok?p.w:'Not quite. Think about how it feels on your skin.';});
+
+/* Step 3 lab */
+const R=[
+ {n:'Hydrochloric acid + sodium hydroxide',s:'neutralisation',end:29.0,a:'exo'},
+ {n:'Citric acid + sodium hydrogencarbonate',s:'acid + carbonate',end:16.0,a:'endo'},
+ {n:'Magnesium + hydrochloric acid',s:'metal + acid',end:37.0,a:'exo'},
+ {n:'Ammonium nitrate dissolving in water',s:'used in ice packs',end:13.0,a:'endo'},
+ {n:'Calcium oxide + water',s:'used in self-heating cans',end:41.0,a:'exo'},
+ {n:'Potassium chloride dissolving in water',s:'dissolving a salt',end:18.0,a:'endo'}];
+const START=22.0,TMIN=0,TMAX=50;
+const res=R.map(()=>null);let cur=-1,anim=0;
+$('#rx').innerHTML=R.map((r,i)=>`<button data-i="${i}"><b>${r.n}</b><br><span class="small">${r.s}</span></button>`).join('');
+let tk='';for(let t=0;t<=50;t+=10){const y=yOf(t);tk+=`<line x1="70" x2="84" y1="${y}" y2="${y}"/><text x="88" y="${y+5}" font-size="13" fill="var(--soft)" stroke="none">${t}</text>`;}
+$('#ticks').innerHTML=tk;
+function yOf(t){return 250-(t-TMIN)/(TMAX-TMIN)*220}
+function setT(t,col){const y=yOf(t);const m=$('#merc');m.setAttribute('y',y);m.setAttribute('height',280-y);m.setAttribute('fill',col);$('#bulb').setAttribute('fill',col);$('#temp').textContent=t.toFixed(1)+' °C';}
+setT(START,'var(--soft)');
+$('#rx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;cancelAnimationFrame(anim);
+ $('#rx').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+ $('#rname').textContent=R[cur].n;setT(START,'var(--soft)');$('#tchg').textContent='Start temperature: 22.0 °C';$('#mix').disabled=false;});
+$('#mix').addEventListener('click',()=>{if(cur<0)return;const r=R[cur],col=r.end>START?'var(--hot)':'var(--cold)',d=reduce?1:2600,t0=performance.now(),i=cur;
+ $('#mix').disabled=true;
+ const step=now=>{const k=Math.min(1,(now-t0)/d),e=1-(1-k)**3,t=START+(r.end-START)*e;setT(t,col);
+  if(k<1)anim=requestAnimationFrame(step);else{const c=r.end-START;$('#tchg').textContent=`Temperature ${c>0?'rose':'fell'} by ${Math.abs(c).toFixed(1)} °C`;res[i]=r.end;drawTbl();$('#mix').disabled=false;}};
+ anim=requestAnimationFrame(step);});
+const choice=R.map(()=>'');
+function drawTbl(){$('#tbl tbody').innerHTML=R.map((r,i)=>{const e=res[i];const c=e==null?'':(e-START>0?'+':'')+(e-START).toFixed(1);
+ return `<tr><td>${r.n}</td><td class="n">${e==null?'':START.toFixed(1)}</td><td class="n">${e==null?'':e.toFixed(1)}</td><td class="n">${c}</td><td><select data-i="${i}" aria-label="Exo or endo for ${esc(r.n)}" ${e==null?'disabled':''}><option value="">choose…</option><option value="exo" ${choice[i]==='exo'?'selected':''}>Exothermic</option><option value="endo" ${choice[i]==='endo'?'selected':''}>Endothermic</option></select></td><td class="tick" id="tk${i}"></td></tr>`}).join('');}
+drawTbl();
+$('#tbl').addEventListener('change',e=>{if(e.target.matches('select'))choice[+e.target.dataset.i]=e.target.value;});
+$('#chk').addEventListener('click',()=>{let done=0,ok=0;R.forEach((r,i)=>{const c=$('#tk'+i);if(!choice[i]){c.textContent='';return}done++;
+ if(choice[i]===r.a){ok++;c.textContent='✓';c.style.color='var(--ok)'}else{c.textContent='✗ check the change';c.style.color='var(--bad)'}});
+ const f=$('#tfb');if(!done){f.className='fb x';f.textContent='Run a reaction and choose first.';return}
+ f.className='fb '+(ok===done?'y':'x');f.textContent=`${ok} out of ${done} correct.`+(done<R.length?` Test all ${R.length} reactions.`:'')+(ok<done?' Hint: temperature up = exothermic.':'');});
+
+/* Step 4 diagram */
+let mode='exo',showEa=false,testAns=null;
+function diagram(m,hide){const exo=m==='exo',rY=exo?120:230,pY=exo?230:120,top=55;
+ const hot=exo?'var(--hot)':'var(--cold)';
+ let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ac" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${hot}"/></marker></defs>`;
+ s+=`<line x1="70" y1="320" x2="70" y2="30" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/><line x1="70" y1="320" x2="530" y2="320" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/>`;
+ s+=`<text x="30" y="180" transform="rotate(-90 30 180)" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Energy</text><text x="300" y="350" text-anchor="middle" font-size="16" fill="var(--soft)">Progress of reaction</text>`;
+ s+=`<path d="M100 ${rY}H200C255 ${rY} 255 ${top} 285 ${top}S315 ${pY} 370 ${pY}H500" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${showEa&&!hide?'0':'6 6'}" opacity="${showEa&&!hide?1:.5}"/>`;
+ s+=`<line x1="100" x2="200" y1="${rY}" y2="${rY}" stroke="var(--ink)" stroke-width="6"/><line x1="370" x2="500" y1="${pY}" y2="${pY}" stroke="var(--ink)" stroke-width="6"/>`;
+ s+=`<text x="150" y="${rY-14}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Reactants</text><text x="435" y="${pY-14}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Products</text>`;
+ if(!hide){s+=`<line x1="520" y1="${rY}" x2="520" y2="${pY+(exo?-8:8)}" stroke="${hot}" stroke-width="4" marker-end="url(#ac)"/><line x1="500" x2="530" y1="${rY}" y2="${rY}" stroke="${hot}" stroke-width="2" stroke-dasharray="4 4"/>`;
+  s+=`<text x="512" y="${(rY+pY)/2+5}" text-anchor="end" font-size="15" font-weight="700" fill="${hot}">${showEa?(exo?'ΔH negative':'ΔH positive'):(exo?'energy given out':'energy taken in')}</text>`;
+  if(showEa)s+=`<line x1="215" y1="${rY}" x2="215" y2="${top+6}" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/><text x="225" y="${(rY+top)/2+40}" font-size="15" font-weight="700" fill="var(--ink)">Eₐ</text>`;}
+ $('#dg').innerHTML=s;}
+function setMode(m){mode=m;testAns=null;$('#tans').hidden=true;$('#dfb').textContent='';
+ $('#dExo').classList.toggle('on',m==='exo');$('#dEndo').classList.toggle('on',m==='endo');
+ $('#dtxt').innerHTML=m==='exo'?'<b class="hot">Exothermic:</b> the products have <b>less</b> energy than the reactants. The difference is given out to the surroundings, so they get hotter.':'<b class="cold">Endothermic:</b> the products have <b>more</b> energy than the reactants. The extra energy is taken in from the surroundings, so they get colder.';
+ diagram(m,false);}
+setMode('exo');
+$('#dExo').onclick=()=>setMode('exo');$('#dEndo').onclick=()=>setMode('endo');
+$('#test').onclick=()=>{testAns=Math.random()<.5?'exo':'endo';diagram(testAns,true);$('#tans').hidden=false;$('#dfb').textContent='';$('#dtxt').textContent='Mystery diagram. Where are the products?';
+ $('#tans').querySelectorAll('button').forEach(b=>b.classList.remove('on'));};
+$('#tans').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!testAns)return;const ok=b.dataset.a===testAns,f=$('#dfb');
+ $('#tans').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ f.className='fb '+(ok?'y':'x');f.textContent=ok?'Correct! Press Test me again for another.':(testAns==='exo'?'No: the products are lower, so energy was given out.':'No: the products are higher, so energy was taken in.');});
+$('#ea').addEventListener('change',e=>{showEa=e.target.checked;if(testAns)diagram(testAns,true);else diagram(mode,false);});
+
+/* Step 5 sort */
+const S=[['Burning methane in a Bunsen burner','exo'],['Respiration in your cells','exo'],['Photosynthesis in a leaf','endo'],['Heating calcium carbonate to break it down (thermal decomposition)','endo'],['Adding acid to an alkali','exo'],['A self-heating can of coffee','exo'],['An instant ice pack for a sports injury','endo'],['A firework exploding','exo']];
+const sAns=S.map(()=>null);
+$('#cards').innerHTML=S.map(([t],i)=>`<div class="card" id="sc${i}"><p>${t}</p><div class="row"><button class="e" data-i="${i}" data-a="exo">Exothermic</button><button class="n" data-i="${i}" data-a="endo">Endothermic</button></div></div>`).join('');
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sAns[i]=b.dataset.a;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ const ok=sAns[i]===S[i][1];$('#sc'+i).className='card '+(ok?'y':'x');
+ const n=sAns.filter(a=>a).length,c=sAns.filter((a,j)=>a===S[j][1]).length;
+ $('#sscore').textContent=`${c} out of ${n} correct`+(n===S.length&&c===S.length?' — all done!':'');});
+
+/* Step 6 quiz */
+const Q=[
+ ['In an exothermic reaction, thermal energy is…',['taken in from the surroundings','given out to the surroundings','destroyed','not changed'],1],
+ ['The temperature of the surroundings goes down. The reaction is…',['exothermic','endothermic','a fuel','neutral'],1],
+ ['Which one is exothermic?',['Photosynthesis','Thermal decomposition','Combustion of a fuel','Citric acid + sodium hydrogencarbonate'],2],
+ ['A student mixes two solutions. The temperature goes from 21 °C to 30 °C. The change is…',['+9 °C, exothermic','−9 °C, endothermic','+51 °C, exothermic','+9 °C, endothermic'],0],
+ ['On an energy diagram, the products are higher than the reactants. The reaction is…',['exothermic','endothermic'],1],
+ ['Which one is endothermic?',['Respiration','Neutralisation','Photosynthesis','Burning wood'],2]];
+const qa=Q.map(()=>null);
+function drawQ(){$('#qz').innerHTML=Q.map(([q,o],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="row">${o.map((t,j)=>`<button data-q="${i}" data-j="${j}" class="${qa[i]===j?'on pri':''}">${t}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');$('#qscore').textContent='';}
+drawQ();
+$('#qz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qa[+b.dataset.q]=+b.dataset.j;
+ b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('pri',x===b));});
+$('#qchk').onclick=()=>{let s=0;Q.forEach(([q,o,a],i)=>{const f=$('#qf'+i);if(qa[i]==null){f.className='fb x';f.textContent='No answer yet.';return}
+ if(qa[i]===a){s++;f.className='fb y';f.textContent='Correct.'}else{f.className='fb x';f.textContent='Answer: '+o[a]}});
+ $('#qscore').textContent=`Score: ${s} / ${Q.length}`;};
+$('#qre').onclick=()=>{qa.fill(null);drawQ();};
+
+/* Step 7 copy */
+$('#cp').addEventListener('click',async()=>{const L=[...document.querySelectorAll('#exit label')].map(l=>l.textContent.replace('…',' ')+($('#'+l.htmlFor).value.trim()||'…'));
+ const f=$('#cpfb');try{await navigator.clipboard.writeText(L.join('\n'));f.className='fb y';f.textContent='Copied.'}catch(err){f.className='fb x';f.textContent='Copy did not work here. Select the text and copy it yourself.'}});
+
+/* Step 8 research */
+const RQ=[
+ ['Hand warmers','How does a hand warmer get hot? Which chemicals are inside, and is it exothermic or endothermic?'],
+ ['Cold packs for sport','How does an instant cold pack get cold so fast? Why do sports teams use them instead of ice?'],
+ ['Self-heating food','Some cans of coffee or army meals heat themselves. How do they work? Are they a good idea?'],
+ ['Fuels for cooking','People cook with gas, charcoal or wood. They are all exothermic. Which is the best fuel to cook with, and why?'],
+ ['Plants and energy','Photosynthesis is endothermic. Where does the energy come from, and what would happen without it?'],
+ ['My own question','Ask your own question about a reaction that gets hot or cold. Check it with your teacher first.']];
+let rSel=-1;
+$('#rq').innerHTML=RQ.map(([t,q],i)=>`<button data-i="${i}"><b>${t}</b>${q}</button>`).join('');
+$('#rq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rSel=+b.dataset.i;
+ $('#rq').querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+ const n=$('#rnotes');if(!n.value.trim())n.value='My question: '+RQ[rSel][1]+'\nWhat I already know:\n\nWhat I found out (and where):\n\nMy answer and why:\n';});
+const C=['Answer your question clearly','Say if the reaction is exothermic or endothermic, and how you know','Use the words surroundings and temperature','Give at least two facts you found, in your own words','Say where your facts came from','Give your own opinion with a reason'];
+$('#crit').innerHTML=C.map((c,i)=>`<label class="crit"><input type="checkbox" id="cr${i}"> ${c}</label>`).join('');
+$('#rcp').addEventListener('click',async()=>{const f=$('#rcpfb');try{await navigator.clipboard.writeText($('#rnotes').value);f.className='fb y';f.textContent='Copied.'}catch(err){f.className='fb x';f.textContent='Copy did not work here. Select the text and copy it yourself.'}});
+}
+</script>
+</body>
+</html>
