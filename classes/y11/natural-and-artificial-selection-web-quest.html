@@ -1,0 +1,352 @@
+---
+title: "Natural and Artificial Selection Web Quests"
+description: "Two web quests for 0654 B17 (the Aldabra rail, peppered moths, finches; wild mustard, maize, dogs) ending in an open-ended comparison: superbugs, nature's choice or ours?"
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection Webquests 0654</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, friendly worksheet for 15-year-olds; teacherly, not cute.
+   IDEA: two field notebooks side by side: the naturalist's and the breeder's. Who does the choosing?
+   PICTURE: one population going through two filters, the environment and the breeder.
+   COLOUR and TYPE: Aldabra lagoon teal for nature, mustard-flower yellow for the breeder, coral accent; Archivo + Source Sans 3.
+   LAYOUT: hero with a figure, sticky section links, two quest bands, a sorting activity, then the final task and its rubric. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1719);--ink:light-dark(#14211f,#e7efed);--mute:light-dark(#4b5c59,#a8b8b5);
+--sea:light-dark(#0d5c63,#5cc4c9);--seaf:light-dark(#e3f2f1,#12292b);
+--mus:light-dark(#9a6b00,#f2c440);--musf:light-dark(#fbf3d9,#2a2410);
+--cor:light-dark(#d9482b,#ff8a6b);--line:light-dark(#d5dedc,#2a3a3b);--card:light-dark(#ffffff,#152224)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800}
+h3{font-size:21px;font-weight:800}
+p,li{max-width:70ch}
+a{color:var(--sea);font-weight:600;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--seaf)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lede{font-size:19px;color:var(--mute)}
+.tag{display:inline-block;font-weight:700;font-size:14px;color:var(--sea);margin-bottom:12px}
+.fig{position:relative}
+.fig svg{width:100%;height:auto;display:block}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a:hover{background:var(--seaf)}
+@media(max-width:900px){nav.scroll{position:static}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.box{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:var(--card)}
+.q1{background:var(--seaf)}.q2{background:var(--musf)}
+.q2 a{color:var(--mus)}.q2 .tag{color:var(--mus)}
+.steps{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:16px}
+.steps>li{max-width:none;background:var(--card);border-radius:12px;padding:20px 22px;border:1px solid var(--line);display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px}
+.n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 20px Archivo,sans-serif;color:#fff;background:var(--sea)}
+.q2 .n{background:var(--mus);color:light-dark(#fff,#1d1600)}
+.steps h3{margin-bottom:.3em}
+.go{display:inline-block;margin:4px 0 8px}
+.do{border-left:4px solid var(--cor);padding:4px 0 4px 14px;margin:10px 0 0}
+.do strong{color:var(--cor)}
+.steps ul,.steps ol{padding-left:1.2em;margin:.4em 0}
+.hook{font-size:19px;max-width:70ch}
+.exam{margin-top:24px}
+.exam li{margin-bottom:6px}
+.mk{white-space:nowrap;color:var(--mute);font-size:15px}
+/* sort */
+.sort{display:grid;gap:10px;margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row.ok{border-color:var(--sea);box-shadow:inset 4px 0 0 var(--sea)}
+.row.no{border-color:var(--cor);box-shadow:inset 4px 0 0 var(--cor)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Source Sans 3",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fb{grid-column:1/-1;font-size:15px;color:var(--mute);display:none}
+.row.show .fb{display:block}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--sea);color:#fff;font:700 16px "Source Sans 3",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#score{font-weight:700}
+@media(max-width:600px){.row{grid-template-columns:1fr}.hero .wrap{grid-template-columns:1fr}.steps>li{grid-template-columns:1fr;gap:8px}}
+/* final */
+.final{background:var(--ink);color:var(--bg)}
+.final a{color:var(--mus)}
+.final .box{background:transparent;border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+.final h3{color:var(--mus)}
+.big{font:800 clamp(24px,3vw,30px)/1.2 Archivo,sans-serif;max-width:32ch;margin:0 0 20px}
+.must li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-family:Archivo,sans-serif;font-size:15px}
+.final th,.final td{border-color:color-mix(in srgb,var(--bg) 25%,transparent)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px;margin:16px 0 0}
+dt{font-weight:700}dd{margin:0 0 8px;color:var(--mute)}
+footer{font-size:15px;color:var(--mute)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media print{nav,.btns{display:none}.final{background:#fff;color:#000}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<span class="tag">IGCSE Co-ordinated Sciences 0654 · B17 Variation and selection</span>
+<h1>Who does the choosing?</h1>
+<p class="lede">Two webquests. In the first, nature picks which individuals survive and breed. In the second, people make that choice. At the end you decide where antibiotic-resistant bacteria fit, and argue your case.</p>
+<p><strong>You will need:</strong> a device with headphones, your exercise book (or a shared doc) and a partner. About three lessons plus homework.</p>
+</div>
+<div class="fig" aria-label="Diagram: the same varied population passes through two filters. The environment keeps the best-camouflaged moths. A breeder keeps the plants with the biggest flower heads.">
+<svg viewBox="0 0 560 400" role="img">
+<defs>
+<linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d5c63"/><stop offset="1" stop-color="#0a464c"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ad1c"/><stop offset="1" stop-color="#b98700"/></linearGradient>
+<g id="moth"><path d="M0 0 C-14 -12 -22 -2 -16 8 C-10 14 -4 8 0 4 C4 8 10 14 16 8 C22 -2 14 -12 0 0Z"/></g>
+<g id="plant"><path d="M0 26 V0" stroke="#4d7a2a" stroke-width="3"/><path d="M0 16 q-10 -6 -14 2 q8 2 14 -2z M0 12 q10 -6 14 2 q-8 2 -14 -2z" fill="#5e8f33"/></g>
+</defs>
+<text x="280" y="24" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="17" fill="currentColor">One varied population…</text>
+<g transform="translate(0,0)">
+<rect x="20" y="40" width="250" height="340" rx="16" fill="url(#g1)"/>
+<text x="145" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="16" fill="#fff">Natural selection</text>
+<g fill="#cfd8d2" stroke="#0a3337" stroke-width="1">
+<use href="#moth" x="55" y="100" fill="#efeee6"/><use href="#moth" x="100" y="100" fill="#b9b6a8"/><use href="#moth" x="145" y="100" fill="#7d7a70"/><use href="#moth" x="190" y="100" fill="#3f3d38"/><use href="#moth" x="235" y="100" fill="#1d1c1a"/>
+</g>
+<path d="M40 140 H250 L175 220 H115Z" fill="#ffffff" opacity=".14"/>
+<text x="145" y="178" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="15" fill="#fff">the environment</text>
+<text x="145" y="198" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="13" fill="#d7ecea">sooty trees + hungry birds</text>
+<g stroke="#ff8a6b" stroke-width="3"><path d="M44 92 l22 18 M66 92 l-22 18"/><path d="M89 92 l22 18 M111 92 l-22 18"/></g>
+<g stroke="#0a3337" stroke-width="1"><use href="#moth" x="110" y="260" fill="#3f3d38"/><use href="#moth" x="150" y="260" fill="#1d1c1a"/><use href="#moth" x="190" y="260" fill="#1d1c1a"/><use href="#moth" x="130" y="296" fill="#3f3d38"/><use href="#moth" x="170" y="296" fill="#1d1c1a"/><use href="#moth" x="90" y="296" fill="#1d1c1a"/></g>
+<text x="145" y="350" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="14" fill="#fff">survivors breed: darker moths</text>
+</g>
+<g>
+<rect x="290" y="40" width="250" height="340" rx="16" fill="url(#g2)"/>
+<text x="415" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="16" fill="#1d1600">Artificial selection</text>
+<g><use href="#plant" x="325" y="86"/><circle cx="325" cy="86" r="4" fill="#fff4c2"/><use href="#plant" x="370" y="86"/><circle cx="370" cy="86" r="6" fill="#fff4c2"/><use href="#plant" x="415" y="86"/><circle cx="415" cy="86" r="8" fill="#fff4c2"/><use href="#plant" x="460" y="86"/><circle cx="460" cy="86" r="10" fill="#fff4c2"/><use href="#plant" x="505" y="86"/><circle cx="505" cy="84" r="13" fill="#fff4c2"/></g>
+<g stroke="#7a1f0e" stroke-width="3"><path d="M314 76 l22 18 M336 76 l-22 18"/><path d="M359 76 l22 18 M381 76 l-22 18"/><path d="M404 76 l22 18 M426 76 l-22 18"/></g>
+<path d="M310 140 H520 L445 220 H385Z" fill="#ffffff" opacity=".22"/>
+<text x="415" y="178" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="15" fill="#1d1600">the breeder</text>
+<text x="415" y="198" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="13" fill="#3a2c00">“keep the biggest heads”</text>
+<g><use href="#plant" x="385" y="262"/><circle cx="385" cy="260" r="14" fill="#fff4c2"/><use href="#plant" x="445" y="262"/><circle cx="445" cy="260" r="16" fill="#fff4c2"/><use href="#plant" x="415" y="300"/><circle cx="415" cy="298" r="18" fill="#fff4c2"/></g>
+<text x="415" y="350" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="14" fill="#1d1600">chosen plants breed: bigger heads</text>
+</g>
+</svg>
+</div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#natural">Quest 1: Natural selection</a>
+<a href="#artificial">Quest 2: Artificial selection</a>
+<a href="#sort">Sort it out</a>
+<a href="#final">Final task</a>
+<a href="#words">Key words</a>
+</nav>
+
+<main>
+<section class="band q1" id="natural">
+<div class="wrap">
+<span class="tag">Webquest 1</span>
+<h2>Natural selection: the bird that evolved twice</h2>
+<p class="hook">About 1,100 km south-west of Praslin lies Aldabra Atoll, home to the last flightless bird in the Indian Ocean, the Aldabra rail. Its ancestors flew there from Madagascar. Fossils show the atoll was drowned by the sea around 136,000 years ago, wiping the rails out. Rails flew in again once the sea level fell, and once again their descendants lost the ability to fly. How can that happen? Your job is to find out.</p>
+
+<ol class="steps">
+<li><span class="n">1</span><div>
+<h3>Learn the steps of natural selection</h3>
+<a class="go" href="https://savemyexams.com/igcse/biology_co-ordinated-sciences-double-award/cie/23/revision-notes/17-variation-and-selection/variation-and-natural-selection/natural-selection" target="_blank" rel="noopener">Save My Exams: Natural selection (0654 notes) ↗</a>
+<p class="do"><strong>Do:</strong> Draw a flow chart of the process using all of these words: <em>variation, mutation, competition, struggle for survival, adaptation, alleles, reproduce, offspring, generations</em>. Your flow chart is your toolkit for every other step.</p>
+</div></li>
+
+<li><span class="n">2</span><div>
+<h3>Be the predator</h3>
+<a class="go" href="https://askabiologist.asu.edu/games-sims/peppered-moths-game/how-to-play.html" target="_blank" rel="noopener">Ask a Biologist: Peppered moth game ↗</a> &nbsp;or&nbsp; <a class="go" href="https://stileeducation.com/simulations/biology/natural-selection-with-the-peppered-moth" target="_blank" rel="noopener">Stile: peppered moth simulation ↗</a>
+<p class="do"><strong>Do:</strong> Play once in the light (unpolluted) forest and once in the dark (sooty) forest. Record how many light and dark moths survive each time in a results table. Then answer:</p>
+<ul><li>What was the <em>selection pressure</em> in this game?</li><li>Why did the moth population change colour over the generations even though no single moth changed colour?</li></ul>
+</div></li>
+
+<li><span class="n">3</span><div>
+<h3>Watch selection happen in the wild</h3>
+<a class="go" href="https://www.biointeractive.org/origin-species-beak-finch" target="_blank" rel="noopener">HHMI BioInteractive: The Beak of the Finch (about 16 min) ↗</a>
+<p class="do"><strong>Do:</strong> The Grants measured finches on the Galápagos for 40 years. Note down: what happened to the food supply during the 1977 drought, which birds survived, and how the beaks of the <em>next generation</em> differed. Why does this count as evidence for natural selection rather than just a story?</p>
+</div></li>
+
+<li><span class="n">4</span><div>
+<h3>Solve the Aldabra rail mystery</h3>
+<a class="go" href="https://www.port.ac.uk/news-events-and-blogs/news/the-bird-that-came-back-from-the-dead" target="_blank" rel="noopener">University of Portsmouth: The bird that came back from the dead ↗</a>
+<p class="do"><strong>Do:</strong> Use your flow chart to explain how a population of flying rails became flightless. Watch out: “they didn’t need to fly, so their wings got smaller” would lose marks. Rewrite that sentence so it talks about <em>variation</em>, <em>energy</em> and <em>which birds left more offspring</em>.</p>
+</div></li>
+
+<li><span class="n">5</span><div>
+<h3>Watch bacteria evolve on a giant Petri dish</h3>
+<a class="go" href="https://hms.harvard.edu/news-events/multimedia/bugs-screen" target="_blank" rel="noopener">Harvard Medical School: the MEGA-plate video (2 min) ↗</a> &nbsp; <a class="go" href="https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance" target="_blank" rel="noopener">WHO fact sheet: antimicrobial resistance ↗</a>
+<p class="do"><strong>Do:</strong> Describe what happens each time the bacteria reach a stronger band of antibiotic. Then write the six-step account of how an antibiotic-resistant strain develops (start with “a random mutation…”). From the WHO page, note two human behaviours that speed this up. <em>Keep these notes: you’ll need them for the final task.</em></p>
+</div></li>
+</ol>
+
+<div class="box exam">
+<h3>Check yourself (exam style)</h3>
+<ol>
+<li>State what is meant by the term <em>adaptive feature</em>. <span class="mk">[1]</span></li>
+<li>Explain why variation in a population is essential for natural selection. <span class="mk">[2]</span></li>
+<li>Describe how a population of bacteria can become resistant to an antibiotic. <span class="mk">[4]</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band q2" id="artificial">
+<div class="wrap">
+<span class="tag">Webquest 2</span>
+<h2>Artificial selection: from weed to dinner plate</h2>
+<p class="hook">Broccoli, cabbage, kale, cauliflower, kohlrabi and Brussels sprouts are all the <em>same species</em>, bred over centuries from one weedy wild mustard. Maize cobs were bred from a wild grass whose “cob” held only a handful of hard seeds. Every dog, from a Chihuahua to a Great Dane, is descended from wolves. In this quest the selector is a person, not the environment.</p>
+
+<ol class="steps">
+<li><span class="n">1</span><div>
+<h3>Learn the process</h3>
+<a class="go" href="https://www.savemyexams.com/igcse/science/cie/co-ordinated-sciences-double-award/23/biology/topics/variation-and-selection/" target="_blank" rel="noopener">Save My Exams: 0654 Variation and selection (open the selective breeding notes) ↗</a>
+<p class="do"><strong>Do:</strong> Write the selective breeding process as numbered steps. Your steps must include: choosing parents with the <em>desired feature</em>, crossing them, choosing the best offspring and <em>repeating over many generations</em>.</p>
+</div></li>
+
+<li><span class="n">2</span><div>
+<h3>One weed, six vegetables</h3>
+<a class="go" href="https://evolution.berkeley.edu/lines-of-evidence/artificial-selection" target="_blank" rel="noopener">Understanding Evolution (UC Berkeley): Artificial selection ↗</a>
+<p class="do"><strong>Do:</strong> Make a table with three columns: <em>vegetable</em>, <em>part of the plant that was selected</em> and <em>what the breeders wanted</em>. Hint: cabbage was bred for its big terminal bud, kale for its leaves, broccoli for its flower stalks and buds. Work out the other three.</p>
+</div></li>
+
+<li><span class="n">3</span><div>
+<h3>From teosinte to maize</h3>
+<a class="go" href="https://evolution.berkeley.edu/teach-resources/artificial-selection-of-corn" target="_blank" rel="noopener">Understanding Evolution: Artificial selection of corn ↗</a>
+<p class="do"><strong>Do:</strong> Draw a three-panel comic strip showing early farmers turning teosinte into maize over many generations. Label the feature selected in each panel. Why did the farmers have to keep selecting, generation after generation, instead of choosing only once?</p>
+</div></li>
+
+<li><span class="n">4</span><div>
+<h3>The cost of choosing: dogs</h3>
+<a class="go" href="https://evolution.berkeley.edu/lines-of-evidence/artificial-selection" target="_blank" rel="noopener">Understanding Evolution: the dog section ↗</a>
+<p class="do"><strong>Do:</strong> Pick one breed with a well-known health problem (for example flat-faced breeds and breathing, or large breeds and hip problems) and search for it. Explain how selecting for appearance led to the problem. Use the words <em>inbreeding</em> and <em>reduced variation</em>.</p>
+</div></li>
+
+<li><span class="n">5</span><div>
+<h3>Breed for the Seychelles</h3>
+<p class="do"><strong>Do:</strong> A farmer on Praslin wants tomatoes that cope with heat and salty air, or chickens that lay well in hot weather. Pick one and write a breeding plan of 5 to 8 steps for them. Say which features you would select, how you would choose the parents each generation, and one risk of your plan.</p>
+</div></li>
+</ol>
+
+<div class="box exam">
+<h3>Check yourself (exam style)</h3>
+<ol>
+<li>Define <em>selective breeding</em>. <span class="mk">[2]</span></li>
+<li>Describe how a farmer could produce a variety of sheep with higher wool yield. <span class="mk">[3]</span></li>
+<li>Explain how selective breeding is different from natural selection. <span class="mk">[3]</span></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band" id="sort">
+<div class="wrap">
+<h2>Sort it out: natural, artificial or both?</h2>
+<p>Before the final task, sort each statement. Tap your answer, then press <strong>Check</strong>.</p>
+<div class="sort" id="sortList"></div>
+<div class="btns"><button class="btn" id="check" type="button">Check</button><button class="btn alt" id="reset" type="button">Reset</button><span id="score" aria-live="polite"></span></div>
+</div>
+</section>
+
+<section class="band final" id="final">
+<div class="wrap">
+<span class="tag" style="color:var(--mus)">Final task</span>
+<h2>Superbugs: nature’s choice or ours?</h2>
+<p class="big">The syllabus calls antibiotic resistance an example of natural selection. But people make the antibiotics, prescribe them and feed them to farm animals. So who is really doing the choosing?</p>
+<p>Use everything from both quests to compare natural and artificial selection, with antibiotic resistance as your main case study. Choose <strong>one</strong> format:</p>
+
+<div class="grid2" style="margin-top:20px">
+<div class="box"><h3>Newspaper article</h3><p>A double-page feature for the <em>Seychelles Nation</em> science section. Write a headline, a strong opening paragraph, at least one diagram and an “expert” explainer box. About 500–700 words.</p></div>
+<div class="box"><h3>Revision poster</h3><p>A one-page A3 poster that a Year 10 student could revise from. Show the two processes side by side and use antibiotic resistance as the worked example. Labelled diagrams with as few words as possible.</p></div>
+<div class="box"><h3>Essay</h3><p>“Antibiotic resistance is really artificial selection.” Discuss. Write an introduction, arguments for and against, and a conclusion that commits to a view. About 600–800 words.</p></div>
+<div class="box"><h3>Your own idea</h3><p>A podcast script, comic, explainer video or infographic. Agree it with your teacher first, and make sure it meets every point on the checklist.</p></div>
+</div>
+
+<div class="grid2" style="margin-top:28px">
+<div>
+<h3>Your work must include</h3>
+<ul class="must">
+<li>The steps of natural selection, applied to bacteria</li>
+<li>The steps of selective breeding, with one example from Quest 2</li>
+<li>At least <strong>three similarities</strong> and <strong>three differences</strong></li>
+<li>Who or what does the selecting, and whether the selected feature helps the organism or the humans</li>
+<li>A clear judgement on the superbug question, with reasons</li>
+<li>What people can do to slow resistance down (use the WHO page)</li>
+<li>Your sources listed at the end</li>
+</ul>
+</div>
+<div>
+<h3>How it will be assessed</h3>
+<table class="stack">
+<thead><tr><th>Level</th><th>What it looks like</th></tr></thead>
+<tbody>
+<tr><td>Developing</td><td>Describes both processes, mostly correctly, with an example of each. Comparison is a list.</td></tr>
+<tr><td>Secure</td><td>Uses key terms accurately (alleles, variation, selection pressure). Clear similarities and differences. Explains resistance step by step.</td></tr>
+<tr><td>Excellent</td><td>Weighs up the grey area: humans create the selection pressure but don’t choose the survivors. Reaches a justified conclusion and links it to real choices about antibiotic use.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="words">
+<div class="wrap">
+<h2>Key words</h2>
+<dl>
+<dt>Variation</dt><dd>Differences between individuals of the same species.</dd>
+<dt>Mutation</dt><dd>A genetic change; the source of new alleles.</dd>
+<dt>Adaptive feature</dt><dd>An inherited feature that helps an organism survive and reproduce in its environment.</dd>
+<dt>Selection pressure</dt><dd>Anything in the environment that affects which individuals survive and reproduce, such as predators, drought or antibiotics.</dd>
+<dt>Natural selection</dt><dd>Individuals better adapted to their environment are more likely to survive, reproduce and pass on their alleles.</dd>
+<dt>Selective breeding</dt><dd>Humans choose individuals with desired features, cross them, and select the best offspring over many generations. Also called artificial selection.</dd>
+<dt>Antibiotic resistance</dt><dd>Bacteria that are no longer killed by an antibiotic, which develops through natural selection.</dd>
+<dt>Inbreeding</dt><dd>Breeding closely related individuals, which reduces variation and can concentrate harmful alleles.</dd>
+</dl>
+</div>
+</section>
+</main>
+
+<footer class="band" style="padding-top:0">
+<div class="wrap"><p>Created for Cambridge IGCSE Co-ordinated Sciences 0654, topic B17 Variation and selection. External links open in a new tab; check that they work before the lesson.</p></div>
+</footer>
+
+<script>
+{
+const items=[
+["There is variation in the population.","b","Both processes need variation; without it there is nothing to select."],
+["Humans decide which individuals are allowed to breed.","a","This is the defining feature of selective breeding."],
+["The environment decides which individuals survive to breed.","n","Predators, food supply and disease act as selection pressures."],
+["Selected features help the organism survive in the wild.","n","Natural selection favours adaptive features."],
+["Selected features are useful to people, but may harm the organism.","a","e.g. flat-faced dogs, or crops that can’t survive without farming."],
+["Advantageous alleles are passed on to the offspring.","b","Both work through inheritance over many generations."],
+["Produced the different beak shapes of Darwin’s finches.","n","Food supply on each island acted as the selection pressure."],
+["Produced broccoli, cabbage and kale from wild mustard.","a","Farmers chose plants with the parts they wanted."],
+["Often reduces genetic variation because of inbreeding.","a","Breeding closely related, similar individuals shrinks the gene pool."],
+["Bacteria becoming resistant to antibiotics.","n","The syllabus calls this natural selection. Is it that simple? Save that thought for the final task."]
+];
+const lab={n:"Natural",a:"Artificial",b:"Both"};
+const list=document.getElementById('sortList');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+list.innerHTML=items.map((it,i)=>`<div class="row" data-i="${i}"><span>${esc(it[0])}</span><div class="seg" role="group" aria-label="Your answer">${Object.keys(lab).map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${lab[k]}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+const pick={};
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.row');pick[r.dataset.i]=b.dataset.k;r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));r.classList.remove('ok','no','show')});
+document.getElementById('check').addEventListener('click',()=>{let s=0;list.querySelectorAll('.row').forEach(r=>{const it=items[r.dataset.i],p=pick[r.dataset.i];r.classList.remove('ok','no');if(!p){r.classList.remove('show');return}const ok=p===it[1];if(ok)s++;r.classList.add(ok?'ok':'no','show');r.querySelector('.fb').textContent=(ok?'Correct. ':'Answer: '+lab[it[1]]+'. ')+it[2]});document.getElementById('score').textContent=`${s} / ${items.length} correct`});
+document.getElementById('reset').addEventListener('click',()=>{for(const k in pick)delete pick[k];list.querySelectorAll('.row').forEach(r=>{r.classList.remove('ok','no','show');r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'))});document.getElementById('score').textContent=''});
+}
+</script>
+</body>
+</html>
