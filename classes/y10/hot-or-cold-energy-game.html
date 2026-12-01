@@ -1,0 +1,452 @@
+---
+title: "Hot or Cold? Endothermic and Exothermic"
+description: "Sorting game, energy profiles and a ΔH calculation lab (calorimetry, bond enthalpies, Hess). Core and Advanced levels."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hot or Cold?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom game: lively, clear, readable from the back of a room
+   IDEA a lab bench split into an ice bath and a hot plate; each card lands in one, and a thermometer in the surroundings responds
+   PICTURE the split stage: cold field left, hot field right, reaction card in the middle, surroundings thermometer under it
+   COLOUR white ground, ice blue #0a84d6 on pale ice, flame #e8431b on pale heat, near-black ink
+   TYPE Lexend 800 for titles and cards, Lexend 400 for text
+   LAYOUT title and mode tabs on one row; stage full width; phone: card first, the two bins side by side beneath */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15181c,#f1f3f5);--mute:light-dark(#566069,#a3abb5);--line:light-dark(#d5dae0,#30363d);--card:light-dark(#ffffff,#1b1f24);--endo:light-dark(#0a74c2,#4fb3ff);--endo-f:light-dark(#dcefff,#0c2638);--exo:light-dark(#d23a12,#ff7a4d);--exo-f:light-dark(#ffe3d6,#3a1509);--ok:light-dark(#0b7a3e,#4cd38a);--bad:light-dark(#c0261b,#ff7b6e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding:24px max(5vw,16px) 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h1 .c{color:var(--endo)}
+h1 .h{color:var(--exo)}
+.sub{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:600 15px Lexend,sans-serif;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--endo);outline-offset:2px}
+select{font:600 15px Lexend,sans-serif;min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:clamp(20px,3vw,40px) max(5vw,16px);background:linear-gradient(90deg,var(--endo-f) 50%,var(--exo-f) 50%);min-height:520px}
+.stage.lab{grid-template-columns:minmax(0,1fr)}
+.stage.lab .bin{display:none}
+.stage.lab .mid{max-width:860px;width:100%;justify-self:center}
+.bin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:3px solid currentColor;border-radius:22px;background:color-mix(in srgb,var(--card) 70%,transparent);font:inherit;cursor:pointer;padding:18px 12px;text-align:center;transition:transform .12s,background .12s}
+.bin.endo{color:var(--endo)}
+.bin.exo{color:var(--exo)}
+.bin:hover:not(:disabled){transform:translateY(-3px);background:var(--card)}
+.bin:active:not(:disabled){transform:scale(.97)}
+.bin:disabled{opacity:.45;cursor:default}
+.bin svg{width:clamp(48px,6vw,76px);height:auto}
+.bin b{font-size:clamp(18px,2vw,24px);font-weight:800;line-height:1.1}
+.bin span{font-size:14px;color:var(--ink);opacity:.8}
+.bin kbd{font:600 13px Lexend,sans-serif;border:1.5px solid currentColor;border-radius:6px;padding:0 6px}
+.mid{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,2.5vw,30px);box-shadow:0 2px 0 var(--line),0 10px 30px rgb(0 0 0/.08);flex:1;display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);font-weight:600}
+.meta .st{color:var(--exo)}
+.timer{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+.big{font-size:clamp(22px,2.8vw,32px);font-weight:800;line-height:1.2;margin:auto 0;text-wrap:balance}
+.q p{margin:0 0 8px}
+.q h2{font-size:22px;line-height:1.2;margin:0 0 8px}
+.eq{font-weight:600;font-size:18px;margin:4px 0 10px}
+.dt{border-collapse:collapse;font-size:15px;margin:6px 0}
+.dt td,.dt th{border-bottom:1px solid var(--line);padding:4px 14px 4px 0;text-align:left}
+.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.fig svg{width:100%;height:auto;display:block}
+.fig text{font:13px Lexend,sans-serif;fill:var(--ink)}
+form.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+form.num label{font-weight:600;white-space:nowrap}
+form.num input{font:600 18px Lexend,sans-serif;width:9em;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.btn{font:700 16px Lexend,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.fb{border-radius:14px;padding:12px 16px;border-left:6px solid}
+.fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fb.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fb strong{display:block;font-size:18px}
+.fb ol{margin:6px 0;padding-left:22px}
+.fb .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.fb .hint{font-size:13px;color:var(--mute)}
+.thermo{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:999px;padding:8px 18px 8px 8px}
+.bulb{width:34px;height:34px;border-radius:50%;flex:none;background:var(--tc,#e8431b);transition:background .8s}
+.tube{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-left:-16px}
+.tube i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#0a84d6,#e8431b);background-size:var(--bs,200%) 100%;transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.tval{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:6.5em;text-align:right}
+.tlab{font-size:13px;color:var(--mute);white-space:nowrap}
+.miss{margin:0;padding-left:20px}
+.miss li{margin-bottom:8px}
+.ans-e{color:var(--endo);font-weight:700}
+.ans-x{color:var(--exo);font-weight:700}
+footer{padding:16px max(5vw,16px) 28px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 4px;max-width:90ch}
+@media(max-width:640px){
+.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:linear-gradient(90deg,var(--endo-f) 50%,var(--exo-f) 50%);min-height:0}
+.mid{grid-column:1/-1;order:-1}
+.bin{padding:12px 8px;gap:4px}
+.bin span{font-size:13px}
+.bin kbd{display:none}
+.tlab{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1><span class="c">Endothermic</span> or <span class="h">exothermic</span>?</h1>
+<p class="sub" id="sub">Sort each process: does it take in energy from the surroundings, or give energy out to them?</p>
+</div>
+<div class="ctrl">
+<div class="seg" id="modes" role="group" aria-label="Game mode">
+<button id="m-sort" data-m="sort" aria-pressed="true">Sort it</button>
+<button id="m-prof" data-m="prof" aria-pressed="false">Energy profiles</button>
+<button id="m-lab" data-m="lab" aria-pressed="false">ΔH lab</button>
+</div>
+<div class="seg" id="lvls" role="group" aria-label="Level">
+<button id="l-core" data-l="core" aria-pressed="true">Core</button>
+<button id="l-adv" data-l="adv" aria-pressed="false">Advanced</button>
+</div>
+<select id="topic" aria-label="ΔH lab topic" hidden>
+<option value="mix">Mixed calculations</option>
+<option value="cal">Calorimetry (q = mcΔT)</option>
+<option value="bond">Bond enthalpies</option>
+<option value="hess">Hess's law (ΔHf)</option>
+</select>
+</div>
+</header>
+
+<main class="stage" id="stage">
+<button class="bin endo" id="b-endo" aria-label="Endothermic">
+<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M24 9l8 7 8-7M24 55l8-7 8 7M6 29l11 3-3 10M58 35l-11-3 3-10M6 35l11-3-3-10M58 29l-11 3 3 10"/></g></svg>
+<b>Endothermic</b>
+<span>takes in energy · surroundings cool · ΔH&nbsp;+</span>
+<kbd>←</kbd>
+</button>
+<section class="mid">
+<div class="card" aria-live="polite">
+<div class="meta"><span id="count"></span><span id="score"></span><span class="st" id="streak"></span><span id="best"></span></div>
+<div class="timer" id="timer"><i id="tbar"></i></div>
+<div class="q" id="q"></div>
+<div id="ans"></div>
+<div id="fb"></div>
+</div>
+<div class="thermo" title="Temperature of the surroundings">
+<div class="bulb" id="bulb"></div>
+<div class="tube"><i id="tfill"></i></div>
+<span class="tlab">Surroundings</span>
+<span class="tval" id="tval">22.0 °C</span>
+</div>
+</section>
+<button class="bin exo" id="b-exo" aria-label="Exothermic">
+<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M33 4c3 12 17 18 17 34a18 18 0 0 1-36 0c0-9 5-14 9-19 1 6 3 9 7 10-2-10 0-18 3-25z" fill="currentColor"/><path d="M32 58a8 8 0 0 1-8-8c0-5 4-8 6-12 1 4 3 6 5 6 0-2 1-4 2-6 2 4 3 7 3 12a8 8 0 0 1-8 8z" fill="var(--card)"/></svg>
+<b>Exothermic</b>
+<span>gives out energy · surroundings warm · ΔH&nbsp;−</span>
+<kbd>→</kbd>
+</button>
+</main>
+
+<footer>
+<p>Keys: ← endothermic, → exothermic, Enter to check or move on. Data: c(water) = 4.18 J g⁻¹ K⁻¹; bond and formation enthalpies are typical data-booklet values.</p>
+<p>The thermometer tracks the <em>surroundings</em>: exothermic changes warm it, endothermic changes cool it.</p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sg=(x,dp=0)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(dp);
+const fx=(x,dp=1)=>(x<0?'−':'')+Math.abs(x).toFixed(dp);
+const fm=s=>s.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+const strip=h=>h.replace(/<[^>]+>/g,'');
+
+/* ---------- Sort deck: [text, answer, why, level] ---------- */
+const DECK=[
+['Methane burning in a Bunsen burner','x','Combustion releases energy as heat and light to the surroundings.',1],
+['Respiration in your muscle cells','x','Respiration releases energy from glucose; some warms your body.',1],
+['Photosynthesis in a leaf','e','Light energy is absorbed to make glucose.',1],
+['Hydrochloric acid neutralising sodium hydroxide','x','Neutralisation releases energy: the mixture warms up.',1],
+['Thermal decomposition of calcium carbonate','e','It only happens while you keep heating it: energy must be taken in.',1],
+['Ammonium nitrate dissolving in water (an instant cold pack)','e','The solution gets colder because energy is taken in from the water.',1],
+['Iron powder oxidising in a hand warmer','x','Oxidation of iron releases energy slowly, warming your hands.',1],
+['Magnesium ribbon fizzing in dilute hydrochloric acid','x','Metal + acid reactions release energy; the test tube feels warm.',1],
+['Citric acid reacting with sodium hydrogencarbonate','e','The temperature falls: one of the classic endothermic reactions.',1],
+['Liquid water freezing to ice','x','Forces of attraction form as it freezes, releasing energy to the surroundings.',1],
+['Ice melting on a warm day','e','Energy is taken in to overcome attractions between molecules.',1],
+['Steam condensing on a cold window','x','Condensing releases energy, which is why steam scalds badly.',1],
+['Sweat evaporating from your skin','e','Evaporation takes energy from your skin, cooling you down.',1],
+['Zinc powder added to copper(II) sulfate solution','x','Displacement reactions release energy: the temperature rises.',1],
+['A thermometer in the beaker falls from 21 °C to 14 °C','e','The surroundings got colder, so energy went into the reaction.',1],
+['A thermometer in the beaker rises from 20 °C to 32 °C','x','The surroundings got warmer, so energy was given out.',1],
+['Cracking long-chain alkanes over a hot catalyst','e','Cracking needs a high temperature: energy is taken in to break bonds.',1],
+['Electrolysis of water into hydrogen and oxygen','e','Electrical energy must be supplied continuously.',1],
+['Breaking the bonds in a molecule','e','Bond breaking always needs energy.',1],
+['Forming new bonds between atoms','x','Bond making always releases energy.',1],
+['The thermite reaction (aluminium + iron oxide)','x','So much energy is released that molten iron forms.',1],
+['Sherbet fizzing on your tongue and tasting cold','e','The acid–carbonate reaction takes in energy from your tongue.',1],
+['Adding water to white anhydrous copper(II) sulfate','x','It turns blue and gets hot: hydration releases energy.',1],
+['Heating blue hydrated copper(II) sulfate until it turns white','e','Energy must be supplied to drive off the water.',1],
+['Hydrogen burning in a rocket engine','x','Combustion of hydrogen releases a large amount of energy.',1],
+['H<sub>2</sub> + ½O<sub>2</sub> → H<sub>2</sub>O &nbsp; ΔH = −286 kJ mol⁻¹','x','A negative ΔH means energy is lost from the system to the surroundings.',2],
+['CaCO<sub>3</sub> → CaO + CO<sub>2</sub> &nbsp; ΔH = +178 kJ mol⁻¹','e','A positive ΔH means the system gains energy from the surroundings.',2],
+['N<sub>2</sub> + O<sub>2</sub> → 2NO &nbsp; ΔH = +180 kJ mol⁻¹','e','Positive ΔH: endothermic. This is why NO forms mainly in hot engines.',2],
+['Energy profile where the products sit above the reactants','e','Products have more enthalpy than reactants, so ΔH is positive.',2],
+['Bonds broken total 2632 kJ; bonds made total 3450 kJ','x','More energy released making bonds than used breaking them: ΔH = 2632 − 3450 = −818 kJ.',2],
+['Standard enthalpy change of combustion, ΔH<sub>c</sub>','x','Combustion is always exothermic, so ΔH<sub>c</sub> is always negative.',2],
+['Enthalpy change of neutralisation, ΔH<sub>neut</sub>','x','About −57 kJ mol⁻¹ for strong acid + strong base.',2],
+['First ionisation energy of sodium','e','Removing an electron needs energy to overcome attraction to the nucleus.',2],
+['First electron affinity of chlorine','x','The gaseous atom attracts the incoming electron, so energy is released.',2],
+['Second electron affinity of oxygen (O⁻ → O²⁻)','e','The electron is repelled by the negative ion, so energy must be put in.',2],
+['Lattice energy: gaseous ions forming an ionic solid','x','Strong attractions form between oppositely charged ions, releasing energy.',2],
+['Enthalpy change of atomisation of chlorine','e','Breaking Cl–Cl bonds to make gaseous atoms needs energy.',2],
+['Hydration of gaseous Na⁺ ions by water molecules','x','Ion–dipole attractions form, so energy is released.',2],
+['Bond enthalpy of H–H, 436 kJ mol⁻¹','e','Bond enthalpies are defined for breaking bonds, so they are always positive.',2]
+];
+const sortQ=d=>({label:strip(d[0]),prompt:`<p class="big">${d[0]}</p>`,steps:[{k:'c',a:d[1],why:d[2]}]});
+
+/* ---------- Energy profiles ---------- */
+function profSVG(R,P,E){
+  const W=600,H=340,x0=64,yb=300,yt=30,y=v=>yb-v/400*(yb-yt);
+  let g='';
+  for(let v=0;v<=400;v+=20){const yy=y(v).toFixed(1);g+=`<line x1="${x0}" x2="580" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="${v%40?0.6:1.2}"/>`;if(v%40===0)g+=`<text x="${x0-8}" y="${+yy+4}" text-anchor="end">${v}</text>`}
+  const yR=y(R),yP=y(P),yE=y(E);
+  const path=`M90,${yR} L210,${yR} C255,${yR} 255,${yE} 300,${yE} C345,${yE} 345,${yP} 390,${yP} L550,${yP}`;
+  return `<div class="fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Energy profile diagram">
+  ${g}
+  <line x1="${x0}" y1="${yb}" x2="${x0}" y2="18" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="${x0}" y1="${yb}" x2="585" y2="${yb}" stroke="var(--ink)" stroke-width="2"/>
+  <text x="14" y="${(yb+yt)/2}" transform="rotate(-90 14 ${(yb+yt)/2})" text-anchor="middle">Enthalpy / kJ mol⁻¹</text>
+  <text x="${(x0+585)/2}" y="${yb+28}" text-anchor="middle">Progress of reaction</text>
+  <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+  <text x="150" y="${yR-10}" text-anchor="middle" style="font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px">reactants</text>
+  <text x="470" y="${yP-10}" text-anchor="middle" style="font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px">products</text>
+  </svg></div>`;
+}
+function profQ(adv){
+  let R,P;
+  do{R=20*Math.round(rnd(3,15));P=20*Math.round(rnd(3,15))}while(Math.abs(R-P)<40);
+  const E=Math.min(380,Math.max(R,P)+20*Math.round(rnd(2,5)));
+  const exo=P<R,dH=P-R,Ea=E-R;
+  const why=exo?`Products are <b>below</b> reactants: energy is released to the surroundings, so ΔH is negative.`:`Products are <b>above</b> reactants: energy is taken in from the surroundings, so ΔH is positive.`;
+  const steps=[{k:'c',a:exo?'x':'e',why}];
+  if(adv){
+    steps.push({k:'n',label:'ΔH =',unit:'kJ mol⁻¹',a:dH,tol:5,why:`ΔH = H(products) − H(reactants) = ${P} − ${R} = <b>${sg(dH)} kJ mol⁻¹</b>.`});
+    steps.push({k:'n',label:'E<sub>a</sub> (forward) =',unit:'kJ mol⁻¹',a:Ea,tol:5,why:`E<sub>a</sub> = peak − reactants = ${E} − ${R} = <b>${Ea} kJ mol⁻¹</b>. (The reverse reaction's E<sub>a</sub> would be ${E} − ${P} = ${E-P} kJ mol⁻¹.)`});
+  }
+  return {label:`Energy profile: reactants ${R}, products ${P}, peak ${E}`,prompt:`<p><b>${adv?'Is this reaction endothermic or exothermic? Then read off ΔH and the activation energy.':'Is this reaction endothermic or exothermic?'}</b></p>${profSVG(R,P,E)}`,steps};
+}
+
+/* ---------- ΔH lab ---------- */
+const C=4.18;
+const tbl=rows=>`<div class="scroll"><table class="dt"><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
+const numStep=(a,why)=>[{k:'n',label:'ΔH =',unit:'kJ mol⁻¹',a,tol:Math.max(Math.abs(a)*0.025,1.5),why}];
+
+function calNeut(){
+  const V=pick([25,50]),c=pick([1.0,2.0]),acid=pick(['HCl','HNO3']),base=pick(['NaOH','KOH']);
+  const n=V/1000*c,m=2*V,dT=+(-(-rnd(55,58))*1000*n/(m*C)).toFixed(1),Ti=+rnd(19,23).toFixed(1);
+  const q=m*C*dT,a=-q/1000/n;
+  return {label:`Neutralisation: ${V} cm³ of ${c.toFixed(1)} mol dm⁻³ ${acid} + ${base}, ΔT = +${dT.toFixed(1)} °C`,
+  prompt:`<h2>Neutralisation in a polystyrene cup</h2><p>${V} cm³ of ${c.toFixed(1)} mol dm⁻³ ${fm(acid)} is added to ${V} cm³ of ${c.toFixed(1)} mol dm⁻³ ${fm(base)}. The temperature rises from ${Ti.toFixed(1)} °C to ${(Ti+dT).toFixed(1)} °C.</p><p>Calculate the enthalpy change of neutralisation. Assume the solution has density 1.00 g cm⁻³ and c = 4.18 J g⁻¹ K⁻¹.</p>`,
+  steps:numStep(a,`<ol><li>Mass of solution = ${V} + ${V} = ${m} g</li><li>q = mcΔT = ${m} × 4.18 × ${dT.toFixed(1)} = ${q.toFixed(0)} J</li><li>n(H₂O) = ${V}/1000 × ${c.toFixed(1)} = ${n.toFixed(4)} mol</li><li>ΔH = −q ÷ n = −${(q/1000).toFixed(3)} ÷ ${n.toFixed(4)} = <b>${fx(a)} kJ mol⁻¹</b> (temperature rose, so negative)</li></ol>`)};
+}
+function calFuel(){
+  const f=pick([['methanol','CH3OH',32.0,-726],['ethanol','C2H5OH',46.0,-1367],['propan-1-ol','C3H7OH',60.0,-2021]]);
+  const mw=pick([100,150,200]),mb=+rnd(0.40,0.90).toFixed(2),n=mb/f[2],eff=rnd(0.45,0.7);
+  const dT=+(n*-f[3]*1000*eff/(mw*C)).toFixed(1),q=mw*C*dT,a=-q/1000/n;
+  return {label:`Spirit burner: ${mb} g of ${f[0]} heats ${mw} g water by ${dT.toFixed(1)} °C`,
+  prompt:`<h2>Burning a fuel under a copper can</h2><p>A spirit burner containing ${f[0]} (${fm(f[1])}, M<sub>r</sub> = ${f[2].toFixed(1)}) loses ${mb.toFixed(2)} g while heating ${mw} cm³ of water. The water temperature rises by ${dT.toFixed(1)} °C.</p><p>Calculate the enthalpy change of combustion of ${f[0]} from these results.</p>`,
+  steps:numStep(a,`<ol><li>q = mcΔT = ${mw} × 4.18 × ${dT.toFixed(1)} = ${q.toFixed(0)} J</li><li>n(fuel) = ${mb.toFixed(2)} ÷ ${f[2].toFixed(1)} = ${n.toFixed(5)} mol</li><li>ΔH<sub>c</sub> = −q ÷ n = <b>${fx(a,0)} kJ mol⁻¹</b></li></ol><p>The data-book value is ${fx(f[3],0)} kJ mol⁻¹. The experiment is less exothermic because of heat loss to the air, incomplete combustion and heating the can.</p>`)};
+}
+function calSol(){
+  const s=pick([['ammonium nitrate','NH4NO3',80.0,25.7],['potassium chloride','KCl',74.6,17.2],['potassium nitrate','KNO3',101.1,34.9],['sodium hydroxide','NaOH',40.0,-44.5]]);
+  const ms=+rnd(2,6).toFixed(2),n=ms/s[2],Ti=+rnd(19,23).toFixed(1),dT=+(-s[3]*1000*n/(50*C)).toFixed(1),q=50*C*dT,a=-q/1000/n;
+  const dir=dT<0?'falls':'rises';
+  return {label:`Dissolving ${ms} g ${s[0]} in 50 cm³ water, ΔT = ${sg(dT,1)} °C`,
+  prompt:`<h2>Dissolving a solid</h2><p>${ms.toFixed(2)} g of ${s[0]} (${fm(s[1])}, M<sub>r</sub> = ${s[2].toFixed(1)}) is dissolved in 50.0 cm³ of water. The temperature ${dir} from ${Ti.toFixed(1)} °C to ${(Ti+dT).toFixed(1)} °C.</p><p>Calculate the enthalpy change of solution. Use the mass of water only, and c = 4.18 J g⁻¹ K⁻¹.</p>`,
+  steps:numStep(a,`<ol><li>ΔT = ${(Ti+dT).toFixed(1)} − ${Ti.toFixed(1)} = ${sg(dT,1)} °C, so the surroundings ${dT<0?'cooled: endothermic':'warmed: exothermic'}</li><li>q = mcΔT = 50.0 × 4.18 × ${Math.abs(dT).toFixed(1)} = ${Math.abs(q).toFixed(0)} J</li><li>n = ${ms.toFixed(2)} ÷ ${s[2].toFixed(1)} = ${n.toFixed(4)} mol</li><li>ΔH<sub>sol</sub> = <b>${sg(a,1)} kJ mol⁻¹</b></li></ol>`)};
+}
+const BE={'H–H':436,'C–H':410,'C–C':350,'C=C':610,'O=O':496,'O–H':460,'C=O':805,'Cl–Cl':244,'H–Cl':431,'N≡N':944,'N–H':390,'Br–Br':193,'H–Br':366,'C–Cl':340};
+const BR=[
+['H2 + Cl2 → 2HCl',{'H–H':1,'Cl–Cl':1},{'H–Cl':2}],
+['CH4 + 2O2 → CO2 + 2H2O',{'C–H':4,'O=O':2},{'C=O':2,'O–H':4}],
+['N2 + 3H2 → 2NH3',{'N≡N':1,'H–H':3},{'N–H':6}],
+['2NH3 → N2 + 3H2',{'N–H':6},{'N≡N':1,'H–H':3}],
+['C2H4 + H2 → C2H6',{'C=C':1,'C–H':4,'H–H':1},{'C–C':1,'C–H':6}],
+['H2 + Br2 → 2HBr',{'H–H':1,'Br–Br':1},{'H–Br':2}],
+['2H2 + O2 → 2H2O',{'H–H':2,'O=O':1},{'O–H':4}],
+['CH4 + Cl2 → CH3Cl + HCl',{'C–H':4,'Cl–Cl':1},{'C–H':3,'C–Cl':1,'H–Cl':1}],
+['C2H6 + 7/2O2 → 2CO2 + 3H2O',{'C–C':1,'C–H':6,'O=O':3.5},{'C=O':4,'O–H':6}],
+['2HCl → H2 + Cl2',{'H–Cl':2},{'H–H':1,'Cl–Cl':1}]
+];
+function bondQ(){
+  const r=pick(BR),sum=o=>Object.entries(o).reduce((t,[b,k])=>t+k*BE[b],0);
+  const brk=sum(r[1]),mk=sum(r[2]),a=brk-mk;
+  const used=[...new Set([...Object.keys(r[1]),...Object.keys(r[2])])];
+  const list=o=>Object.entries(o).map(([b,k])=>`${k} × ${b} (${BE[b]})`).join(' + ');
+  const eq=fm(r[0]).replace('7/2','<sup>7</sup>⁄<sub>2</sub>');
+  return {label:`Bond enthalpies: ${r[0]}`,
+  prompt:`<h2>Bond enthalpies</h2><p class="eq">${eq}</p><p>Use the average bond enthalpies to calculate ΔH for the reaction as written (all gases).</p>${tbl(used.map(b=>[b,BE[b]+' kJ mol⁻¹']))}${used.includes('C=O')?'<p class="hint" style="font-size:14px">C=O value is for CO₂.</p>':''}`,
+  steps:numStep(a,`<ol><li>Bonds broken: ${list(r[1])} = ${brk} kJ</li><li>Bonds made: ${list(r[2])} = ${mk} kJ</li><li>ΔH = broken − made = ${brk} − ${mk} = <b>${sg(a)} kJ mol⁻¹</b></li></ol><p>${a<0?'More energy is released making bonds than is needed to break them, so the reaction is exothermic.':'More energy is needed to break bonds than is released making them, so the reaction is endothermic.'}</p>`)};
+}
+const HF={'CH4(g)':-75,'CO2(g)':-394,'H2O(l)':-286,'C2H5OH(l)':-277,'C3H8(g)':-104,'NH3(g)':-46,'HCl(g)':-92,'NH4Cl(s)':-314,'CaCO3(s)':-1207,'CaO(s)':-635,'Fe2O3(s)':-824,'Al2O3(s)':-1676,'C2H6(g)':-85,'C2H4(g)':52,'NO(g)':90,'NO2(g)':33};
+const HR=[
+[[[1,'CH4(g)'],[2,'O2(g)']],[[1,'CO2(g)'],[2,'H2O(l)']]],
+[[[1,'C2H5OH(l)'],[3,'O2(g)']],[[2,'CO2(g)'],[3,'H2O(l)']]],
+[[[1,'CaCO3(s)']],[[1,'CaO(s)'],[1,'CO2(g)']]],
+[[[1,'Fe2O3(s)'],[2,'Al(s)']],[[1,'Al2O3(s)'],[2,'Fe(s)']]],
+[[[1,'NH3(g)'],[1,'HCl(g)']],[[1,'NH4Cl(s)']]],
+[[[1,'C2H4(g)'],[1,'H2(g)']],[[1,'C2H6(g)']]],
+[[[1,'C3H8(g)'],[5,'O2(g)']],[[3,'CO2(g)'],[4,'H2O(l)']]],
+[[[2,'NO(g)'],[1,'O2(g)']],[[2,'NO2(g)']]]
+];
+function hessQ(){
+  const r=pick(HR),hf=s=>HF[s]??0,side=x=>x.map(([k,s])=>(k>1?k:'')+fm(s.replace(/\(.*\)/,''))+`<small>${s.match(/\(.*\)/)[0]}</small>`).join(' + ');
+  const tot=x=>x.reduce((t,[k,s])=>t+k*hf(s),0),pr=tot(r[1]),re=tot(r[0]),a=pr-re;
+  const sp=[...r[0],...r[1]].map(x=>x[1]).filter(s=>s in HF);
+  const terms=x=>x.map(([k,s])=>`${k>1?k+' × ':''}(${fx(hf(s),0)})`).join(' + ');
+  return {label:`Hess: ${strip(side(r[0]))} → ${strip(side(r[1]))}`,
+  prompt:`<h2>Hess's law from enthalpies of formation</h2><p class="eq">${side(r[0])} → ${side(r[1])}</p><p>Calculate ΔH<sub>r</sub> using the standard enthalpy changes of formation below. ΔH<sub>f</sub> of an element in its standard state is zero.</p>${tbl([...new Set(sp)].map(s=>[fm(s),sg(HF[s])+' kJ mol⁻¹']))}`,
+  steps:numStep(a,`<ol><li>Σ ΔH<sub>f</sub>(products) = ${terms(r[1])} = ${fx(pr,0)} kJ</li><li>Σ ΔH<sub>f</sub>(reactants) = ${terms(r[0])} = ${fx(re,0)} kJ</li><li>ΔH<sub>r</sub> = products − reactants = <b>${sg(a)} kJ mol⁻¹</b></li></ol>`)};
+}
+const LAB={cal:[calNeut,calFuel,calSol],bond:[bondQ],hess:[hessQ]};
+LAB.mix=[...LAB.cal,bondQ,bondQ,hessQ,hessQ];
+
+/* ---------- Engine ---------- */
+const S={mode:'sort',lvl:'core',topic:'mix',qs:[],i:0,step:0,score:0,streak:0,right:0,total:0,miss:[],temp:22,locked:true,raf:0};
+const N={sort:12,prof:8,lab:6},TL=12;
+const key=()=>`hoc-best-${S.mode}-${S.mode==='lab'?S.topic:S.lvl}`;
+const getBest=()=>{try{return +(localStorage.getItem(key())||0)}catch(e){return 0}};
+const setBest=v=>{try{localStorage.setItem(key(),v)}catch(e){}};
+const SUB={sort:'Sort each process: does it take in energy from the surroundings, or give energy out to them?',prof:'Read the energy profile. Advanced: read off ΔH and the activation energy too.',lab:'Calculate ΔH from experimental data, bond enthalpies or Hess cycles. Give a sign with every answer.'};
+
+function build(){
+  if(S.mode==='sort'){
+    const one=shuffle(DECK.filter(d=>d[3]===1)),two=shuffle(DECK.filter(d=>d[3]===2));
+    const set=S.lvl==='adv'?[...two.slice(0,7),...one.slice(0,5)]:one.slice(0,N.sort);
+    return shuffle(set).map(sortQ);
+  }
+  if(S.mode==='prof')return Array.from({length:N.prof},()=>profQ(S.lvl==='adv'));
+  const g=LAB[S.topic];
+  return Array.from({length:N.lab},(_,i)=>(S.topic==='mix'?g[i%g.length]:pick(g))()).sort(()=>Math.random()-.5);
+}
+function newRound(){
+  cancelAnimationFrame(S.raf);
+  Object.assign(S,{qs:build(),i:0,step:0,score:0,streak:0,right:0,total:0,miss:[]});
+  $('#stage').classList.toggle('lab',S.mode==='lab');
+  $('#timer').style.visibility=S.mode==='sort'?'visible':'hidden';
+  $('#sub').textContent=SUB[S.mode];
+  render();
+}
+function meta(){
+  $('#count').textContent=S.i<S.qs.length?`${S.mode==='lab'?'Question':S.mode==='prof'?'Diagram':'Card'} ${S.i+1} of ${S.qs.length}`:'Round complete';
+  $('#score').textContent=`Score ${S.score}`;
+  $('#streak').textContent=S.streak>1?`Streak ×${S.streak}`:'';
+  const b=getBest();$('#best').textContent=b?`Best ${b}`:'';
+}
+function render(){
+  if(S.i>=S.qs.length)return end();
+  S.step=0;$('#q').innerHTML=S.qs[S.i].prompt;showStep();
+}
+function bins(on){$('#b-endo').disabled=!on;$('#b-exo').disabled=!on}
+function showStep(){
+  const st=S.qs[S.i].steps[S.step];
+  S.locked=false;$('#fb').innerHTML='';meta();
+  bins(st.k==='c');
+  if(st.k==='n'){
+    $('#ans').innerHTML=`<form class="num" id="nf"><label for="nin">${st.label}</label><input id="nin" inputmode="text" autocomplete="off" placeholder="e.g. −57.1" aria-describedby="unit"><span id="unit">${st.unit}</span><button class="btn" type="submit">Check</button></form>`;
+    $('#nf').addEventListener('submit',e=>{e.preventDefault();answer($('#nin').value)});
+    $('#nin').focus({preventScroll:true});
+  }else $('#ans').innerHTML='';
+  if(S.mode==='sort'&&st.k==='c')startTimer();
+}
+function startTimer(){
+  cancelAnimationFrame(S.raf);S.t0=performance.now();
+  const tick=t=>{const f=Math.max(0,1-(t-S.t0)/1000/TL);$('#tbar').style.transform=`scaleX(${f})`;if(f<=0&&!S.locked)return answer(null);if(!S.locked)S.raf=requestAnimationFrame(tick)};
+  S.raf=requestAnimationFrame(tick);
+}
+function setTemp(d){
+  S.temp=Math.max(2,Math.min(42,S.temp+d));
+  const f=S.temp/44;$('#tfill').style.width=(f*100)+'%';$('#tfill').style.setProperty('--bs',(100/Math.max(f,.05))+'%');
+  $('#bulb').style.setProperty('--tc',`color-mix(in srgb,#e8431b ${Math.round(f*100)}%,#0a84d6)`);
+  $('#tval').textContent=S.temp.toFixed(1)+' °C';
+}
+function answer(v){
+  if(S.locked)return;
+  const q=S.qs[S.i],st=q.steps[S.step],last=S.step===q.steps.length-1;
+  let ok,head,yours;
+  if(st.k==='c'){
+    ok=v===st.a;yours=v===null?'no answer':v==='e'?'endothermic':'exothermic';
+    head=v===null?"Time's up":ok?pick(['Correct!','Spot on.','Yes!','Nailed it.']):'Not quite.';
+  }else{
+    const n=parseFloat(String(v).replace(/[−–]/g,'-').replace(/\s|,/g,'').replace(/kj.*$/i,''));
+    if(isNaN(n)){$('#fb').innerHTML='<div class="fb bad"><strong>Enter a number, with its sign.</strong></div>';return}
+    yours=sg(n,1);ok=Math.abs(n-st.a)<=st.tol;
+    const flip=!ok&&Math.abs(-n-st.a)<=st.tol;
+    head=ok?(Math.sign(n)===Math.sign(st.a)||st.a===0?'Correct!':'Correct.'):flip?'Right size, wrong sign.':'Not quite.';
+    if(ok&&st.a!==0&&!/^\s*[+\-−–]/.test(String(v))&&st.a>0)head='Correct, but write the + sign: ΔH values always carry a sign.';
+  }
+  S.locked=true;cancelAnimationFrame(S.raf);bins(false);for(const el of document.querySelectorAll('#nf input,#nf button'))el.disabled=true;
+  S.total++;
+  if(ok){S.right++;S.streak++;let p=st.k==='c'?10:20;if(S.mode==='sort')p+=Math.ceil(Math.max(0,TL-(performance.now()-S.t0)/1000)/2);p+=Math.min(S.streak-1,5)*2;S.score+=p}
+  else{S.streak=0;S.miss.push({label:q.label,yours,right:st.k==='c'?(st.a==='e'?'endothermic':'exothermic'):`${sg(st.a,Math.abs(st.a)<100?1:0)} ${st.unit}`,why:st.why})}
+  const dir=st.k==='c'?(st.a==='x'?1:-1):S.mode==='lab'?-Math.sign(st.a):0;
+  if(dir)setTemp(dir*rnd(2.5,5));
+  const nextLbl=last?(S.i===S.qs.length-1?'See results':'Next'):'Next part';
+  const ans=st.k==='c'?`<span class="${st.a==='e'?'ans-e':'ans-x'}">${st.a==='e'?'Endothermic':'Exothermic'}.</span> `:'';
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><strong>${head}</strong>${ans}${st.why}<div class="row"><button class="btn" id="nx">${nextLbl} →</button><span class="hint">or press Enter</span></div></div>`;
+  $('#nx').addEventListener('click',next);$('#nx').focus({preventScroll:true});
+  meta();
+}
+function next(){
+  if(!S.locked)return;
+  const q=S.qs[S.i];S.step++;
+  if(S.step<q.steps.length)showStep();else{S.i++;render()}
+}
+function end(){
+  bins(false);S.locked=true;
+  const prev=getBest(),nb=S.score>prev;if(nb)setBest(S.score);
+  meta();
+  const pct=S.total?Math.round(100*S.right/S.total):0;
+  $('#q').innerHTML=`<p class="big">${pct>=90?'Superb.':pct>=70?'Good work.':pct>=50?'Getting there.':'Keep practising.'} ${S.right} / ${S.total} correct, ${S.score} points${nb?' — a new best!':''}</p>`;
+  $('#ans').innerHTML=S.miss.length?`<h2 style="font-size:18px;margin:0 0 6px">To review</h2><ol class="miss">${S.miss.map(m=>`<li><b>${m.label}</b><br>You said ${m.yours}; answer: <b>${m.right}</b>. <span style="color:var(--mute)">${strip(m.why).slice(0,220)}</span></li>`).join('')}</ol>`:'<p>No mistakes to review.</p>';
+  $('#fb').innerHTML=`<div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="again">Play again</button>${S.mode!=='lab'&&S.lvl==='core'?'<button class="btn alt" id="up">Try Advanced</button>':''}</div>`;
+  $('#again').addEventListener('click',newRound);
+  $('#up')?.addEventListener('click',()=>setLvl('adv'));
+}
+function setMode(m){
+  S.mode=m;for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  $('#lvls').hidden=m==='lab';$('#topic').hidden=m!=='lab';newRound();
+}
+function setLvl(l){
+  S.lvl=l;for(const b of document.querySelectorAll('#lvls button'))b.setAttribute('aria-pressed',b.dataset.l===l);newRound();
+}
+for(const b of document.querySelectorAll('#modes button'))b.addEventListener('click',()=>setMode(b.dataset.m));
+for(const b of document.querySelectorAll('#lvls button'))b.addEventListener('click',()=>setLvl(b.dataset.l));
+$('#topic').addEventListener('change',e=>{S.topic=e.target.value;newRound()});
+$('#b-endo').addEventListener('click',()=>answer('e'));
+$('#b-exo').addEventListener('click',()=>answer('x'));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  const st=S.qs[S.i]?.steps[S.step];
+  if(!S.locked&&st?.k==='c'){if(e.key==='ArrowLeft'){e.preventDefault();answer('e')}if(e.key==='ArrowRight'){e.preventDefault();answer('x')}}
+  else if(S.locked&&e.key==='Enter'&&S.i<S.qs.length&&document.activeElement?.id!=='nx'){e.preventDefault();next()}
+});
+setTemp(0);newRound();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+---
+title: "Break and Make: Bond Energies"
+description: "Break the reactant bonds, make the product bonds and watch the energy staircase. Calculate ΔH from bond enthalpies on Advanced."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break and Make</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom game, clear enough for the back row
+   IDEA a molecular model kit on a tray: snap bonds apart, rebuild the products, and an energy staircase records every step
+   PICTURE the kit tray with CPK-coloured atoms, beside a live energy-level diagram that climbs for each break and falls for each make
+   COLOUR white ground; band shading from pale blue (energy in) to pale red (energy out); blue #0a74c2 and red #d23a12 for in/out; CPK atom colours
+   TYPE Lexend 800 + Lexend 400
+   LAYOUT title and tabs on one row; tray two-thirds left, diagram right; phone: tray, diagram, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15181c,#f1f3f5);--mute:light-dark(#566069,#a3abb5);--line:light-dark(#d5dae0,#30363d);--card:light-dark(#ffffff,#1b1f24);--in:light-dark(#0a74c2,#4fb3ff);--in-f:light-dark(#dcefff,#0c2638);--out:light-dark(#d23a12,#ff7a4d);--out-f:light-dark(#ffe3d6,#3a1509);--ok:light-dark(#0b7a3e,#4cd38a);--bad:light-dark(#c0261b,#ff7b6e);--dot:light-dark(#e3e7eb,#262b31)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding:24px max(5vw,16px) 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 .a{color:var(--in)}
+h1 .b{color:var(--out)}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:600 15px Lexend,sans-serif;border:0;background:transparent;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,.bond:focus-visible{outline:3px solid var(--in);outline-offset:2px}
+.band{background:linear-gradient(90deg,var(--in-f),var(--out-f));padding:clamp(18px,3vw,36px) max(5vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.panel{background:var(--card);border-radius:20px;padding:clamp(14px,2vw,24px);box-shadow:0 2px 0 var(--line),0 10px 30px rgb(0 0 0/.07);display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.eq{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.2}
+.pill{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pill.break{background:var(--in-f);color:var(--in)}
+.pill.make{background:var(--out-f);color:var(--out)}
+.pill.done{background:var(--line);color:var(--ink)}
+.tray{border-radius:14px;background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.5px,transparent 1.6px);background-size:18px 18px;border:1.5px solid var(--line)}
+.tray svg{display:block;width:100%;height:auto}
+.atom{transition:transform .9s cubic-bezier(.5,0,.25,1)}
+.atom text{font:700 15px Lexend,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.atom circle{pointer-events:none}
+.bond{cursor:pointer;outline:none}
+.bond .hit{stroke:transparent;stroke-width:26}
+.bond .ln{stroke:var(--ink);stroke-width:5;stroke-linecap:round;transition:opacity .35s,stroke .2s}
+.bond:hover .ln,.bond:focus-visible .ln{stroke:var(--in)}
+.bond.ghost .ln{stroke:var(--out);stroke-dasharray:4 6;opacity:.85}
+.bond.ghost:hover .ln{stroke-dasharray:none}
+.bond.made .ln{stroke:var(--ink);stroke-dasharray:none}
+.bond.made,.bond.gone{cursor:default;pointer-events:none}
+.bond.gone .ln{opacity:0}
+.float{font:700 15px Lexend,sans-serif;text-anchor:middle;animation:rise 1.2s ease-out forwards;paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+.say{margin:0;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 16px Lexend,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.in{background:var(--in);color:#fff}
+.btn.out{background:var(--out);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+form.num{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+form.num label{font-weight:600;white-space:nowrap}
+form.num input{font:600 18px Lexend,sans-serif;width:8em;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.fb{border-radius:14px;padding:12px 16px;border-left:6px solid}
+.fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fb.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fb strong{display:block;font-size:18px}
+.fb p{margin:4px 0}
+h2{font-size:18px;margin:0;line-height:1.2}
+.diag svg{display:block;width:100%;height:auto;max-height:340px;margin:0 auto}
+.diag text{font:13px Lexend,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.bar .tr{grid-column:1/-1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .tr i{display:block;height:100%;width:0;transition:width .5s}
+.bar.in .tr i{background:var(--in)}
+.bar.out .tr i{background:var(--out)}
+.bar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt{border-collapse:collapse;font-size:14px;width:100%}
+.dt td{border-bottom:1px solid var(--line);padding:3px 0}
+.dt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta{display:flex;gap:16px;font-size:14px;font-weight:600;color:var(--mute);flex-wrap:wrap}
+.qf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.bin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:3px solid currentColor;border-radius:22px;background:color-mix(in srgb,var(--card) 70%,transparent);font:inherit;cursor:pointer;padding:18px 10px;text-align:center;min-height:200px;transition:transform .12s}
+.bin.in{color:var(--in)}
+.bin.out{color:var(--out)}
+.bin b{font-size:clamp(18px,2vw,24px);font-weight:800;line-height:1.15}
+.bin span{font-size:14px;color:var(--ink);opacity:.8}
+.bin:hover:not(:disabled){transform:translateY(-3px)}
+.bin:disabled{opacity:.45;cursor:default}
+.bin svg{width:64px;height:auto}
+.big{font-size:clamp(22px,2.8vw,32px);font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+.qf .panel{min-height:360px}
+.miss{margin:0;padding-left:20px}
+.miss li{margin-bottom:6px}
+footer{padding:16px max(5vw,16px) 28px;color:var(--mute);font-size:14px}
+footer p{margin:0 0 4px;max-width:90ch}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.diag svg{max-height:250px}.qf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qf .panel{grid-column:1/-1;order:-1;min-height:0}.bin{min-height:0;padding:12px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1><span class="a">Break</span> and <span class="b">make</span></h1>
+<p class="sub" id="sub">Break every bond in the reactants, then make the bonds in the products. Watch where the energy goes.</p>
+</div>
+<div class="ctrl">
+<div class="seg" id="modes" role="group" aria-label="Mode">
+<button id="m-kit" data-m="kit" aria-pressed="true">Bond builder</button>
+<button id="m-qf" data-m="qf" aria-pressed="false">Quick fire</button>
+</div>
+<div class="seg" id="lvls" role="group" aria-label="Level">
+<button id="l-core" data-l="core" aria-pressed="true">Core</button>
+<button id="l-adv" data-l="adv" aria-pressed="false">Advanced</button>
+</div>
+</div>
+</header>
+
+<main class="band">
+<section class="grid" id="kit">
+<div class="panel">
+<div class="top"><span class="eq" id="eq"></span><span class="pill break" id="phase">Break bonds</span></div>
+<div class="tray"><svg id="scene" viewBox="0 0 640 300" role="group" aria-label="Molecules"><g id="bl"></g><g id="al"></g><g id="fl"></g></svg></div>
+<p class="say" id="say"></p>
+<div id="act"></div>
+<div class="row"><button class="btn alt" id="rest">Do the rest for me</button><button class="btn alt" id="skip">New reaction</button><span class="meta"><span id="kscore">Score 0</span><span id="kcount"></span></span></div>
+</div>
+<div class="panel">
+<h2>Energy as it happens</h2>
+<div class="diag"><svg id="diag" viewBox="0 0 320 330" role="img" aria-label="Energy level diagram"></svg></div>
+<div class="bars">
+<div class="bar in"><span>Taken in breaking bonds</span><b id="vin"></b><div class="tr"><i id="bin"></i></div></div>
+<div class="bar out"><span>Given out making bonds</span><b id="vout"></b><div class="tr"><i id="bout"></i></div></div>
+</div>
+<div id="data"></div>
+</div>
+</section>
+
+<section class="qf" id="qf" hidden>
+<button class="bin in" id="q-in" aria-label="Energy taken in">
+<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="14" cy="32" r="9"/><circle cx="50" cy="32" r="9"/><path d="M26 32h3M35 32h3"/><path d="M32 6v14M25 13l7 7 7-7"/></g></svg>
+<b>Energy taken in</b><span>breaking · endothermic</span></button>
+<div class="panel" aria-live="polite">
+<div class="meta"><span id="qcount"></span><span id="qscore"></span><span id="qstreak"></span></div>
+<div id="qq"></div>
+<div id="qfb"></div>
+</div>
+<button class="bin out" id="q-out" aria-label="Energy given out">
+<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="20" cy="40" r="9"/><circle cx="44" cy="40" r="9"/><path d="M29 40h6"/><path d="M32 26V8M25 15l7-7 7 7"/></g></svg>
+<b>Energy given out</b><span>making · exothermic</span></button>
+</section>
+</main>
+
+<footer>
+<p>Bond enthalpies (kJ mol⁻¹, gas phase, typical data-booklet values): H–H 436, C–H 410, O=O 496, O–H 460, C=O 805 (in CO₂), N≡N 944, N–H 390, Cl–Cl 244, H–Cl 431, Br–Br 193, H–Br 366, C–Cl 340.</p>
+<p>Real reactions don't break every bond first, but the energy totals come out the same (Hess's law). Average bond enthalpies give approximate ΔH values.</p>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x);
+const fm=s=>s.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+
+const BE={'H–H':436,'C–H':410,'O=O':496,'O–H':460,'C=O':805,'N≡N':944,'N–H':390,'Cl–Cl':244,'H–Cl':431,'Br–Br':193,'H–Br':366,'C–Cl':340};
+const EL={H:['#ffffff','#15181c',15],C:['#2b2f36','#fff',21],O:['#e0322b','#fff',20],N:['#2f5be0','#fff',20],Cl:['#2fb34a','#fff',22],Br:['#8a2a1e','#fff',23]};
+const T={
+H2:[[['H',-.5,0],['H',.5,0]],[[0,1,1]]],
+Cl2:[[['Cl',-.62,0],['Cl',.62,0]],[[0,1,1]]],
+Br2:[[['Br',-.66,0],['Br',.66,0]],[[0,1,1]]],
+O2:[[['O',-.6,0],['O',.6,0]],[[0,1,2]]],
+N2:[[['N',-.6,0],['N',.6,0]],[[0,1,3]]],
+HCl:[[['H',-.55,0],['Cl',.6,0]],[[0,1,1]]],
+HBr:[[['H',-.55,0],['Br',.62,0]],[[0,1,1]]],
+H2O:[[['O',0,-.25],['H',-.8,.4],['H',.8,.4]],[[0,1,1],[0,2,1]]],
+NH3:[[['N',0,-.3],['H',-.85,.3],['H',.85,.3],['H',0,.75]],[[0,1,1],[0,2,1],[0,3,1]]],
+CH4:[[['C',0,0],['H',0,-1],['H',1,0],['H',0,1],['H',-1,0]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]],
+CO2:[[['O',-1.15,0],['C',0,0],['O',1.15,0]],[[0,1,2],[1,2,2]]],
+CH3Cl:[[['C',-.3,0],['H',-.3,-1],['H',-1.3,0],['H',-.3,1],['Cl',.9,0]],[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]]
+};
+const RX=[
+[[[1,'H2'],[1,'Cl2']],[[2,'HCl']]],
+[[[2,'H2'],[1,'O2']],[[2,'H2O']]],
+[[[1,'N2'],[3,'H2']],[[2,'NH3']]],
+[[[1,'CH4'],[2,'O2']],[[1,'CO2'],[2,'H2O']]],
+[[[1,'H2'],[1,'Br2']],[[2,'HBr']]],
+[[[2,'HCl']],[[1,'H2'],[1,'Cl2']]],
+[[[2,'NH3']],[[1,'N2'],[3,'H2']]],
+[[[1,'CH4'],[1,'Cl2']],[[1,'CH3Cl'],[1,'HCl']]],
+[[[2,'H2O']],[[2,'H2'],[1,'O2']]]
+];
+const ORD=['C','N','O','H','Cl','Br'];
+const key=(a,b,o)=>{const[p,q]=[a,b].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));return p+['–','=','≡'][o-1]+q};
+let U=52,W=640,CY=150;
+function layout(side){
+  const mols=side.flatMap(([k,f])=>Array(k).fill(f)),atoms=[],bonds=[];
+  mols.forEach((f,m)=>{const cx=(m+.5)*W/mols.length,base=atoms.length,[A,B]=T[f];
+    A.forEach(([e,x,y])=>atoms.push({e,x:cx+x*U,y:CY+y*U}));
+    B.forEach(([i,j,o])=>bonds.push({i:base+i,j:base+j,o}))});
+  bonds.forEach(b=>{b.k=key(atoms[b.i].e,atoms[b.j].e,b.o);b.v=BE[b.k]});
+  return{atoms,bonds};
+}
+const side=s=>s.map(([k,f])=>(k>1?k:'')+fm(f)).join(' + ');
+
+/* ---------- Bond builder ---------- */
+const K={lvl:'core',order:[],n:0,score:0,played:0,R:null,P:null,map:[],pos:[],B:0,M:0,steps:[],phase:'break',done:0};
+const svgNS='http://www.w3.org/2000/svg';
+function bondSVG(b,atoms,pos,cls,idx){
+  const a=pos[b.i],c=pos[b.j],dx=c.x-a.x,dy=c.y-a.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  let s=`<line class="hit" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`;
+  for(let k=0;k<b.o;k++){const off=(k-(b.o-1)/2)*9;s+=`<line class="ln" x1="${a.x+nx*off}" y1="${a.y+ny*off}" x2="${c.x+nx*off}" y2="${c.y+ny*off}"/>`}
+  const verb=cls==='ghost'?'Make':'Break';
+  return `<g class="bond ${cls}" data-i="${idx}" tabindex="0" role="button" aria-label="${verb} ${b.k} bond">${s}</g>`;
+}
+function atomSVG(a,i){
+  const[f,t,r]=EL[a.e];
+  return `<g class="atom" id="at${i}" style="transform:translate(${a.x}px,${a.y}px)"><circle r="${r}" fill="${f}" stroke="${a.e==='H'?'#9aa3ad':'none'}" stroke-width="1.5"/><circle r="${r*.45}" cx="${-r*.32}" cy="${-r*.35}" fill="#fff" opacity=".28"/><text fill="${t}">${a.e}</text></g>`;
+}
+function newReaction(){
+  if(!K.order.length||K.n>=K.order.length){K.order=shuffle(RX.map((_,i)=>i));K.n=0}
+  const rx=RX[K.order[K.n++]];K.rx=rx;
+  const nar=$('#scene').clientWidth<520;W=nar?400:640;U=nar?46:52;const H=nar?250:300;CY=H/2;$('#scene').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  K.R=layout(rx[0]);K.P=layout(rx[1]);
+  const used=new Set();K.map=K.P.atoms.map(p=>{const i=K.R.atoms.findIndex((a,ix)=>a.e===p.e&&!used.has(ix));used.add(i);return i});
+  K.B=K.R.bonds.reduce((t,b)=>t+b.v,0);K.M=K.P.bonds.reduce((t,b)=>t+b.v,0);
+  K.steps=[];K.phase='break';K.done=0;K.answered=false;
+  $('#eq').innerHTML=`${side(rx[0])} → ${side(rx[1])}`;
+  $('#al').innerHTML=K.R.atoms.map(atomSVG).join('');
+  $('#bl').innerHTML=K.R.bonds.map((b,i)=>bondSVG(b,K.R.atoms,K.R.atoms,'',i)).join('');
+  $('#fl').innerHTML='';$('#act').innerHTML='';
+  const used2=[...new Set([...K.R.bonds,...K.P.bonds].map(b=>b.k))];
+  $('#data').innerHTML=K.lvl==='adv'?`<h2 style="margin-top:6px">Bond enthalpies</h2><table class="dt"><tbody>${used2.map(k=>`<tr><td>${k}</td><td class="n">${BE[k]} kJ mol⁻¹</td></tr>`).join('')}</tbody></table>`:'';
+  setPhase();drawDiag(false);bars(false);
+}
+function setPhase(){
+  const p=$('#phase'),nb=K.R.bonds.length,nm=K.P.bonds.length;
+  if(K.phase==='break'){p.className='pill break';p.textContent=`Break bonds ${K.done}/${nb}`;$('#say').innerHTML=`Click each bond in the reactants to <b style="color:var(--in)">break</b> it. Breaking bonds <b>takes in</b> energy.`}
+  else if(K.phase==='make'){p.className='pill make';p.textContent=`Make bonds ${K.done}/${nm}`;$('#say').innerHTML=`All the atoms are free. Click each dashed outline to <b style="color:var(--out)">make</b> a product bond. Making bonds <b>gives out</b> energy.`}
+  else{p.className='pill done';p.textContent='Products made'}
+  $('#rest').disabled=!(K.phase==='break'||K.phase==='make');
+  $('#kscore').textContent=`Score ${K.score}`;$('#kcount').textContent=K.played?`${K.played} reaction${K.played>1?'s':''} done`:'';
+}
+function floatTxt(x,y,txt,col){
+  const t=document.createElementNS(svgNS,'text');t.setAttribute('x',x);t.setAttribute('y',y-10);t.setAttribute('class','float');t.setAttribute('fill',col);t.textContent=txt;
+  $('#fl').appendChild(t);setTimeout(()=>t.remove(),1250);
+}
+function act(g){
+  const i=+g.dataset.i,adv=K.lvl==='adv';
+  if(K.phase==='break'&&!g.classList.contains('gone')){
+    const b=K.R.bonds[i],a=K.R.atoms[b.i],c=K.R.atoms[b.j];g.classList.add('gone');
+    floatTxt((a.x+c.x)/2,(a.y+c.y)/2,adv?`${b.k} broken`:'+ energy in','var(--in)');
+    K.steps.push(b.v);K.done++;setPhase();drawDiag(false);bars(false);
+    if(K.done===K.R.bonds.length)setTimeout(toMake,500);
+  }else if(K.phase==='make'&&g.classList.contains('ghost')){
+    const b=K.P.bonds[i],a=K.P.atoms[b.i],c=K.P.atoms[b.j];g.classList.remove('ghost');g.classList.add('made');g.setAttribute('aria-label',`${b.k} bond made`);
+    floatTxt((a.x+c.x)/2,(a.y+c.y)/2,adv?`${b.k} made`:'− energy out','var(--out)');
+    K.steps.push(-b.v);K.done++;setPhase();drawDiag(false);bars(false);
+    if(K.done===K.P.bonds.length)setTimeout(toPredict,400);
+  }
+}
+function toMake(){
+  K.phase='make';K.done=0;setPhase();$('#bl').innerHTML='';
+  K.P.atoms.forEach((p,pi)=>{const el=$('#at'+K.map[pi]);if(el)el.style.transform=`translate(${p.x}px,${p.y}px)`});
+  const pos=[];K.map.forEach((ri,pi)=>pos[pi]=K.P.atoms[pi]);
+  setTimeout(()=>{if(K.phase==='make'&&!$('#bl').innerHTML)$('#bl').innerHTML=K.P.bonds.map((b,i)=>bondSVG(b,K.P.atoms,pos,'ghost',i)).join('')},matchMedia('(prefers-reduced-motion:reduce)').matches?0:950);
+}
+function toPredict(){
+  K.phase='predict';setPhase();
+  if(K.lvl==='core'){
+    $('#say').innerHTML='Compare the energy taken in with the energy given out. Overall, is this reaction…';
+    $('#act').innerHTML=`<div class="row"><button class="btn in" id="pe">Endothermic</button><button class="btn out" id="px">Exothermic</button></div>`;
+    $('#pe').onclick=()=>judge(K.B-K.M>0);$('#px').onclick=()=>judge(K.B-K.M<0);
+  }else{
+    $('#say').innerHTML='Use the bond enthalpies to calculate ΔH for the equation as written.';
+    $('#act').innerHTML=`<form class="num" id="nf"><label for="nin">ΔH =</label><input id="nin" autocomplete="off" placeholder="e.g. −185"><span>kJ mol⁻¹</span><button class="btn" type="submit">Check</button></form>`;
+    $('#nf').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat($('#nin').value.replace(/[−–]/g,'-').replace(/\s|,/g,''));if(isNaN(v)){$('#nin').focus();return}judge(Math.abs(v-(K.B-K.M))<=2,v)});
+    $('#nin').focus({preventScroll:true});
+  }
+}
+function judge(ok,v){
+  if(K.answered)return;K.answered=true;
+  const dH=K.B-K.M,exo=dH<0,adv=K.lvl==='adv';
+  if(ok)K.score+=adv?20:10;K.played++;K.phase='done';setPhase();drawDiag(true);bars(true);
+  let head=ok?pick(['Correct!','Spot on.','Yes!']):'Not quite.';
+  if(adv&&!ok&&v!==undefined&&Math.abs(-v-dH)<=2)head='Right size, wrong sign.';
+  const list=bs=>{const c={};bs.forEach(b=>c[b.k]=(c[b.k]||0)+1);return Object.entries(c).map(([k,n])=>`${n} × ${k} (${BE[k]})`).join(' + ')};
+  $('#act').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><strong>${head}</strong>
+  <p>Breaking bonds took in <b style="color:var(--in)">${K.B} kJ</b>. Making bonds gave out <b style="color:var(--out)">${K.M} kJ</b>.</p>
+  <p>${exo?'More energy was given out than taken in, so the reaction is <b>exothermic</b>.':'More energy was taken in than given out, so the reaction is <b>endothermic</b>.'}</p>
+  ${adv?`<p>Broken: ${list(K.R.bonds)} = ${K.B}<br>Made: ${list(K.P.bonds)} = ${K.M}<br>ΔH = broken − made = ${K.B} − ${K.M} = <b>${sg(dH)} kJ mol⁻¹</b></p>`:`<p>ΔH is ${exo?'negative':'positive'}.</p>`}
+  <div class="row"><button class="btn" id="nxt">Next reaction →</button></div></div>`;
+  $('#nxt').onclick=newReaction;$('#nxt').focus({preventScroll:true});
+  $('#say').innerHTML='';
+}
+function bars(show){
+  const tin=K.steps.filter(v=>v>0).reduce((a,b)=>a+b,0),tout=-K.steps.filter(v=>v<0).reduce((a,b)=>a+b,0),mx=Math.max(K.B,K.M);
+  $('#bin').style.width=(100*tin/mx)+'%';$('#bout').style.width=(100*tout/mx)+'%';
+  const num=show||K.lvl==='core';
+  $('#vin').textContent=num&&tin?`${tin} kJ`:'';$('#vout').textContent=num&&tout?`${tout} kJ`:'';
+}
+function drawDiag(rev){
+  const x0=46,x1=215,top=36,bot=300,hi=K.B,lo=Math.min(0,K.B-K.M),y=v=>top+(hi-v)/(hi-lo||1)*(bot-top-24);
+  const N=K.R.bonds.length+K.P.bonds.length,w=(x1-x0-30)/N;
+  let s=`<line x1="${x0}" y1="${bot+8}" x2="${x0}" y2="14" stroke="var(--ink)" stroke-width="2"/><path d="M${x0-5},20 L${x0},10 L${x0+5},20" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="16" y="${(top+bot)/2}" transform="rotate(-90 16 ${(top+bot)/2})" text-anchor="middle">Energy</text>`;
+  let lv=0,x=x0+8;
+  s+=`<line x1="${x}" y1="${y(0)}" x2="${x+22}" y2="${y(0)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;x+=22;
+  K.steps.forEach(v=>{const n=lv+v,col=v>0?'var(--in)':'var(--out)';
+    s+=`<line x1="${x}" y1="${y(lv)}" x2="${x}" y2="${y(n)}" stroke="${col}" stroke-width="4" stroke-linecap="round"/><line x1="${x}" y1="${y(n)}" x2="${x+w}" y2="${y(n)}" stroke="var(--ink)" stroke-width="2" opacity=".5"/>`;lv=n;x+=w});
+  s+=`<text x="${x0+8}" y="${y(0)+18}">reactants</text>`;
+  if(K.steps.length>=K.R.bonds.length)s+=`<text x="${x0+8+22+K.R.bonds.length*w/2}" y="${y(K.B)-10}" text-anchor="middle">free atoms</text>`;
+  if(rev){const yp=y(lv),yr=y(0),ax=x1+20,adv=K.lvl==='adv';
+    s+=`<line x1="${x}" y1="${yp}" x2="${ax+8}" y2="${yp}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line x1="${x0+30}" y1="${yr}" x2="${ax+8}" y2="${yr}" stroke="var(--ink)" stroke-dasharray="4 5"/>`;
+    s+=`<line x1="${ax}" y1="${yr}" x2="${ax}" y2="${yp}" stroke="${lv<0?'var(--out)':'var(--in)'}" stroke-width="3" marker-end="url(#ah)"/>`;
+    s+=`<text x="${ax+8}" y="${(yr+yp)/2+5}" style="font-weight:700">ΔH${adv?' = '+sg(lv):lv<0?' −':' +'}</text><text x="${x-4}" y="${yp+(lv<0?18:-10)}" text-anchor="end">products</text>`}
+  s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="context-stroke"/></marker></defs>`+s;
+  $('#diag').innerHTML=s;
+}
+$('#scene').addEventListener('click',e=>{const g=e.target.closest('.bond');if(g)act(g)});
+$('#scene').addEventListener('keydown',e=>{const g=e.target.closest('.bond');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(g);const n=$('#bl .bond:not(.gone):not(.made)');n?.focus()}});
+$('#rest').onclick=()=>{
+  if(K.phase==='break')[...document.querySelectorAll('#bl .bond:not(.gone)')].forEach((g,i)=>setTimeout(()=>act(g),i*120));
+  else if(K.phase==='make')[...document.querySelectorAll('#bl .bond.ghost')].forEach((g,i)=>setTimeout(()=>act(g),i*120));
+};
+$('#skip').onclick=newReaction;
+
+/* ---------- Quick fire ---------- */
+const QD=[
+['Cl<sub>2</sub> → 2Cl','in','A bond is broken, so energy must be taken in.',1],
+['H + H → H<sub>2</sub>','out','A bond forms, so energy is given out.',1],
+['An H–Cl bond forming','out','Making a bond always gives out energy.',1],
+['The O=O bond splitting in a flame','in','Breaking a bond always needs energy.',1],
+['Two oxygen atoms joining to make O<sub>2</sub>','out','A new bond forms, releasing energy.',1],
+['CH<sub>4</sub> → C + 4H','in','Four C–H bonds are broken: energy is taken in.',1],
+['Ice melting (forces between molecules overcome)','in','Overcoming attractions between particles needs energy.',1],
+['Steam condensing on a cold window','out','Attractions form between molecules, releasing energy.',1],
+['A reaction where breaking bonds needs 680 kJ and making bonds releases 862 kJ','out','More given out than taken in: exothermic overall.',1],
+['A reaction where breaking bonds needs 862 kJ and making bonds releases 680 kJ','in','More taken in than given out: endothermic overall.',1],
+['The activation energy needed to start a reaction','in','Bonds must start to break before new ones form, and that needs energy.',1],
+['Weak bonds broken, stronger bonds made','out','Strong bonds release more energy when made than weak bonds need to break.',1],
+['Strong bonds broken, weaker bonds made','in','More energy is needed to break the strong bonds than is released making weak ones.',1],
+['Products end up lower in energy than the reactants','out','The difference was given out to the surroundings.',1],
+['A bond enthalpy value such as E(C–H) = 410 kJ mol⁻¹','in','Bond enthalpy is defined for breaking a bond in the gas phase, so it is always positive.',2],
+['½Cl<sub>2</sub>(g) → Cl(g)','in','Enthalpy change of atomisation: a bond is broken.',2],
+['Na(g) → Na⁺(g) + e⁻','in','Ionisation energy: removing an electron needs energy.',2],
+['Cl(g) + e⁻ → Cl⁻(g)','out','The first electron affinity is exothermic: the atom attracts the electron.',2],
+['O⁻(g) + e⁻ → O²⁻(g)','in','Second electron affinity: the electron is repelled by the negative ion.',2],
+['Na⁺(g) + Cl⁻(g) → NaCl(s)','out','Lattice energy: ionic bonds form, releasing energy.',2],
+['Na⁺(g) ions becoming surrounded by water molecules','out','Hydration: ion–dipole attractions form.',2],
+['Σ(bonds broken) − Σ(bonds made) = −92 kJ','out','A negative ΔH means energy was given out: exothermic.',2]
+];
+const Q={i:0,qs:[],score:0,streak:0,right:0,miss:[],locked:true};
+function qfRound(){
+  const one=shuffle(QD.filter(d=>d[3]===1)),two=shuffle(QD.filter(d=>d[3]===2));
+  Q.qs=shuffle(K.lvl==='adv'?[...two.slice(0,6),...one.slice(0,4)]:one.slice(0,10));
+  Object.assign(Q,{i:0,score:0,streak:0,right:0,miss:[]});qfShow();
+}
+function qfMeta(){$('#qcount').textContent=Q.i<Q.qs.length?`${Q.i+1} of ${Q.qs.length}`:'Round complete';$('#qscore').textContent=`Score ${Q.score}`;$('#qstreak').textContent=Q.streak>1?`Streak ×${Q.streak}`:''}
+function qfShow(){
+  qfMeta();$('#qfb').innerHTML='';
+  if(Q.i>=Q.qs.length){
+    Q.locked=true;$('#q-in').disabled=$('#q-out').disabled=true;
+    $('#qq').innerHTML=`<p class="big">${Q.right} / ${Q.qs.length} correct, ${Q.score} points.</p>${Q.miss.length?`<h2 style="margin:10px 0 6px">To review</h2><ol class="miss">${Q.miss.map(m=>`<li>${m[0]}: <b>${m[1]==='in'?'energy taken in':'energy given out'}</b>. ${m[2]}</li>`).join('')}</ol>`:'<p>No mistakes. Nicely done.</p>'}`;
+    $('#qfb').innerHTML='<button class="btn" id="qa">Play again</button>';$('#qa').onclick=qfRound;return;
+  }
+  Q.locked=false;$('#q-in').disabled=$('#q-out').disabled=false;
+  $('#qq').innerHTML=`<p class="big">${Q.qs[Q.i][0]}</p>`;
+}
+function qfAns(v){
+  if(Q.locked)return;Q.locked=true;$('#q-in').disabled=$('#q-out').disabled=true;
+  const d=Q.qs[Q.i],ok=v===d[1];
+  if(ok){Q.right++;Q.streak++;Q.score+=10+Math.min(Q.streak-1,5)*2}else{Q.streak=0;Q.miss.push(d)}
+  qfMeta();
+  $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><strong>${ok?pick(['Correct!','Yes!','Spot on.']):'Not quite.'}</strong><p><b style="color:${d[1]==='in'?'var(--in)':'var(--out)'}">${d[1]==='in'?'Energy taken in.':'Energy given out.'}</b> ${d[2]}</p><div class="row"><button class="btn" id="qn">Next →</button></div></div>`;
+  $('#qn').onclick=()=>{Q.i++;qfShow()};$('#qn').focus({preventScroll:true});
+}
+$('#q-in').onclick=()=>qfAns('in');$('#q-out').onclick=()=>qfAns('out');
+document.addEventListener('keydown',e=>{
+  if($('#qf').hidden||e.target.tagName==='INPUT')return;
+  if(!Q.locked&&e.key==='ArrowLeft'){e.preventDefault();qfAns('in')}
+  if(!Q.locked&&e.key==='ArrowRight'){e.preventDefault();qfAns('out')}
+});
+
+/* ---------- Controls ---------- */
+const SUB={kit:'Break every bond in the reactants, then make the bonds in the products. Watch where the energy goes.',qf:'Does each change take energy in or give energy out? Use ← and → for speed.'};
+let mode='kit';
+function setMode(m){mode=m;for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===m);$('#kit').hidden=m!=='kit';$('#qf').hidden=m!=='qf';$('#sub').textContent=SUB[m];m==='kit'?newReaction():qfRound()}
+for(const b of document.querySelectorAll('#modes button'))b.onclick=()=>setMode(b.dataset.m);
+for(const b of document.querySelectorAll('#lvls button'))b.onclick=()=>{K.lvl=b.dataset.l;for(const c of document.querySelectorAll('#lvls button'))c.setAttribute('aria-pressed',c===b);mode==='kit'?newReaction():qfRound()};
+newReaction();
+}
+</script>
+</body>
+</html>
