@@ -1,0 +1,286 @@
+---
+title: "Shepherd's Choice: Genetics"
+description: "Breed sheep with dominant and recessive alleles, using live Punnett squares and test crosses."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shepherd's Choice: Genetics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful farmyard game with real genetics, pitched at IGCSE
+   IDEA: a breeder's pen beside a stud book of Punnett squares
+   PICTURE: the pen of sheep, then two live Punnett squares for the chosen pair
+   COLOUR and TYPE: pasture green, sky, cream and black fleece, rosette red; Fredoka + Nunito
+   LAYOUT: title + brief, pen full width, controls, Punnett row, results + chart, notes */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f4dc,#0f1a12);--grass:light-dark(#7fbf4d,#2e5a2a);--grass2:light-dark(#5ea338,#244a22);
+--card:light-dark(#fffdf6,#18261b);--ink:light-dark(#1d2a17,#e8f0df);--mute:light-dark(#566650,#a8b8a0);
+--line:light-dark(#cfe1bd,#2c3f2e);--red:light-dark(#d23a2a,#ff6a55);--sky:light-dark(#cfe9fb,#14263a);--gold:#f2b632;--blue:#2a6fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:auto}
+header.band{padding-bottom:8px}
+h1{font:600 clamp(30px,5vw,46px)/1.05 Fredoka,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 21px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.lead{margin:0;color:var(--mute);max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:end}
+.goal{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.ros{width:46px;height:46px;flex:none}
+.goal b{font:600 18px Fredoka,sans-serif;display:block;line-height:1.2}
+.goal span{color:var(--mute);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.sw{display:inline-flex;gap:8px;align-items:center;font-weight:800;min-height:44px;cursor:pointer;margin-left:auto}
+.sw input{width:20px;height:20px;accent-color:var(--red)}
+.field{background:linear-gradient(var(--sky) 0 46px,var(--grass) 46px);border-radius:24px;padding:58px 14px 14px;position:relative;box-shadow:inset 0 -10px 0 var(--grass2)}
+.field::before{content:"";position:absolute;left:14px;right:14px;top:30px;height:16px;border-top:5px solid #9b6b3c;border-bottom:5px solid #9b6b3c;opacity:.85}
+.pen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+.sheep{background:var(--card);border:3px solid transparent;border-radius:16px;padding:6px 8px 10px;text-align:left;cursor:pointer;font-weight:600;display:block;width:100%;min-height:auto;transition:transform .15s}
+.sheep:hover{transform:translateY(-3px)}
+.sheep.sel{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.sheep.win{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold)}
+.sheep svg{width:100%;height:auto;display:block}
+.tag{font-size:12px;font-weight:800;color:var(--red);min-height:18px;display:block}
+.geno{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.al{font:600 15px Fredoka,sans-serif;padding:1px 8px;border-radius:8px;background:var(--line);letter-spacing:.04em}
+.ph{font-size:13px;color:var(--mute);line-height:1.35}
+.tr{display:grid;grid-template-columns:3em minmax(0,1fr) 2em;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:4px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:#c99a2e;border-radius:4px}
+.tr b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{font-weight:800;flex:1 1 260px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.panel{background:var(--card);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.ps{display:grid;grid-template-columns:52px repeat(2,minmax(0,1fr));gap:4px;margin:8px 0}
+.ps div{border-radius:10px;min-height:52px;display:grid;place-items:center;font:600 20px Fredoka,sans-serif;text-align:center}
+.ps .h{background:var(--line)}.ps .c{border:2px solid var(--line);position:relative}
+.ps .c small{display:block;font:600 11px Nunito,sans-serif;color:var(--mute)}
+.ps .rec{background:color-mix(in srgb,var(--red) 14%,transparent);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.ps .e{background:none}
+.exp{font-size:14px;margin:0}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;margin-top:16px}
+.big{font:600 44px/1 Fredoka,sans-serif}
+.res{font-size:15px;margin:8px 0 0;padding:0;list-style:none}.res li{margin-bottom:6px}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+details{margin-top:18px}summary{font:600 18px Fredoka,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:6px}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:9}
+.modal.show{display:grid}.modal .panel{max-width:440px;text-align:center}
+@media(max-width:900px){.pen{grid-template-columns:repeat(3,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 .wool{grid-column:1/-1}}
+@media(max-width:600px){.top,.stats,.grid3{grid-template-columns:minmax(0,1fr)}.pen{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.sheep{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Shepherd's Choice: Genetics</h1>
+      <p class="lead">Fleece colour and horns are each controlled by <b>one gene with two alleles</b>. Wool length is controlled by <b>four genes</b> added together. Pick two parents, check the Punnett squares, then breed a litter of eight lambs.</p>
+    </div>
+    <div class="goal">
+      <svg class="ros" viewBox="0 0 46 46" aria-hidden="true"><path d="M15 30l-6 14 7-3 4 5 3-14zM31 30l6 14-7-3-4 5-3-14z" fill="#2a6fd6"/><circle cx="23" cy="20" r="18" fill="var(--red)"/><circle cx="23" cy="20" r="11" fill="var(--gold)"/></svg>
+      <div><b id="gTitle"></b><span id="gText"></span></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <span id="tabs" style="display:contents"></span>
+    <label class="sw"><input type="checkbox" id="hide"><span>Hide genotypes (challenge)</span></label>
+  </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+  <div class="field"><div class="pen" id="pen"></div></div>
+  <div class="ctrl">
+    <button class="go" id="breed" disabled>Breed these two</button>
+    <button id="buyB">Buy a black ram (bb)</button>
+    <button id="buyW">Buy a wild sheep</button>
+    <button id="reset">Start again</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel"><h2>Fleece colour</h2><p class="hint" style="margin:0"><b>B</b> white (dominant), <b>b</b> black (recessive)</p><div id="psC"></div></div>
+    <div class="panel"><h2>Horns</h2><p class="hint" style="margin:0"><b>H</b> hornless (dominant), <b>h</b> horned (recessive)</p><div id="psH"></div></div>
+    <div class="panel wool"><h2>Wool length</h2><p class="hint" style="margin:0">Four genes, each with a “long” allele. Every long allele adds wool, so lambs spread around the parents' average. This is <b>continuous variation</b>, so there is no simple Punnett square.</p><div id="woolExp"></div></div>
+  </div>
+
+  <div class="stats">
+    <div class="panel">
+      <h2>Generation <span id="gen">0</span></h2>
+      <ul class="res" id="res"><li>Breed a litter to compare the Punnett square prediction with what you actually get.</li></ul>
+    </div>
+    <div class="panel">
+      <h2>What is happening in the flock's genes</h2>
+      <div class="key"><span><i style="background:var(--ink)"></i>% of colour alleles that are b</span><span><i style="background:var(--blue)"></i>% of horn alleles that are h</span><span><i style="background:#c99a2e"></i>Average wool</span></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Allele frequencies and average wool by generation"></svg></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Teacher notes: what this version shows</summary>
+    <ul>
+      <li><b>Dominant and recessive:</b> a white sheep can be BB or Bb. A black lamb can only appear if <i>both</i> parents carry b.</li>
+      <li><b>Hidden carriers:</b> the black line on the chart shows b alleles staying in a white flock for many generations. Selecting against a recessive trait is slow.</li>
+      <li><b>Punnett squares and ratios:</b> Bb × Bb predicts 3 white : 1 black. A litter of 8 rarely gives exactly 6 : 2, because each fertilisation is random.</li>
+      <li><b>Test cross:</b> in challenge mode, cross a white sheep with the black ram (bb). Any black lamb proves the white parent was Bb.</li>
+      <li><b>Continuous and discontinuous variation:</b> colour and horns fall into clear categories. Wool, controlled by several genes plus the environment, gives a range.</li>
+      <li><b>Homozygous:</b> to get a litter that is all white and hornless every time, at least one parent must be BB and one must be HH.</li>
+    </ul>
+    <p style="color:var(--mute);font-size:14px">Simplified model. In real sheep, horns are sex-influenced and fleece colour involves more than one gene. Wool here = 12 per long allele + up to ±6 from the environment.</p>
+  </details>
+</main>
+
+<div class="modal" id="modal"><div class="panel">
+  <svg class="ros" viewBox="0 0 46 46" style="width:72px;height:72px" aria-hidden="true"><path d="M15 30l-6 14 7-3 4 5 3-14zM31 30l6 14-7-3-4 5-3-14z" fill="#2a6fd6"/><circle cx="23" cy="20" r="18" fill="var(--red)"/><circle cx="23" cy="20" r="11" fill="var(--gold)"/></svg>
+  <h2>First prize!</h2><p id="wText"></p>
+  <button class="go" id="close">Keep breeding</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=Math.random, pick=a=>a[R()*a.length|0];
+const gauss=()=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+const ord=p=>[...p].sort((a,b)=>(a==='?')-(b==='?')||(a<b?-1:a>b?1:0));
+const white=s=>s.c.includes('B'), polled=s=>s.h.includes('H');
+const longN=s=>s.w.reduce((a,b)=>a+b,0);
+const wool=s=>Math.max(0,Math.min(100,Math.round(longN(s)*12+s.env)));
+const GOALS=[
+ {id:'black',t:'Black sheep',d:'Your flock is all white. Breed a black lamb.',ok:s=>!white(s),start:{b:.3,allWhite:true}},
+ {id:'polled',t:'Woolly and hornless',d:'Breed a hornless lamb with wool 80 or more.',ok:s=>polled(s)&&wool(s)>=80,start:{b:.4}},
+ {id:'blackwool',t:'Black and woolly',d:'Breed a black lamb with wool 75 or more.',ok:s=>!white(s)&&wool(s)>=75,start:{b:.25,allWhite:true}},
+ {id:'pure',t:'Show litter',d:'Breed a litter of 8 that are all white and hornless.',litter:true,ok:l=>l.every(s=>white(s)&&polled(s)),start:{b:.45}}
+];
+let goal=GOALS[0],pen=[],sel=[],gen=0,hist=[],won=false,last=null;
+
+function wildOne(pb=.4,ph=.55,pw=.3,forceWhite=false){
+  let c;do{c=[R()<pb?'b':'B',R()<pb?'b':'B']}while(forceWhite&&!c.includes('B'));
+  return {c:ord(c),h:ord([R()<ph?'h':'H',R()<ph?'h':'H']),w:Array.from({length:8},()=>R()<pw?1:0),env:Math.round(gauss()*3),bought:''};
+}
+function start(){
+  const st=goal.start;pen=Array.from({length:8},()=>wildOne(st.b,.55,.3,st.allWhite));
+  if(st.allWhite&&!pen.some(s=>s.c[1]==='b')){pen[0].c=['B','b'];pen[1].c=['B','b']}
+  sel=[];gen=0;hist=[];won=false;last=null;log();
+  $('res').innerHTML='<li>Breed a litter to compare the Punnett square prediction with what you actually get.</li>';
+  render('Choose two parents.');
+}
+function log(){
+  const n=pen.length*2;hist.push({b:pen.reduce((a,s)=>a+s.c.filter(x=>x==='b').length,0)/n*100,
+  h:pen.reduce((a,s)=>a+s.h.filter(x=>x==='h').length,0)/n*100,w:pen.reduce((a,s)=>a+wool(s),0)/pen.length});
+}
+
+function sheepSVG(s){
+  const wl=wool(s),puffs=6+Math.round(wl/10),r=6+wl*.1;
+  const fl=white(s)?'#f8f3e6':'#2f2926',ed=white(s)?'#cfc6b2':'#151110',hi=white(s)?'#fff':'#5a514c';
+  let p='';for(let k=0;k<puffs;k++){const a=k/puffs*Math.PI*2;p+=`<circle cx="${60+Math.cos(a)*24}" cy="${52+Math.sin(a)*13}" r="${r}"/>`}
+  const horns=polled(s)?'':`<path d="M86 37c-9-9-1-19 7-14 6 4 1 11-3 8" fill="none" stroke="#c9a46a" stroke-width="4.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 92" aria-hidden="true"><ellipse cx="60" cy="86" rx="34" ry="4" fill="#0002"/>
+   <g stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"><path d="M44 62v22M54 64v21M68 64v21M78 62v22"/></g>
+   <g fill="${fl}" stroke="${ed}" stroke-width="1.5">${p}<ellipse cx="60" cy="52" rx="27" ry="17"/></g>
+   <ellipse cx="58" cy="46" rx="18" ry="6" fill="${hi}" opacity=".3"/>
+   <ellipse cx="91" cy="44" rx="10" ry="8" fill="#3b2f2a"/>${horns}<ellipse cx="85" cy="40" rx="5" ry="3" fill="#2a201c" transform="rotate(-30 85 40)"/>
+   <circle cx="94" cy="42" r="1.8" fill="#fff"/></svg>`;
+}
+const hidden=()=>$('hide').checked;
+const showG=(s,k)=>hidden()?(k==='c'?(white(s)?'B?':'bb'):(polled(s)?'H?':'hh')):s[k].join('');
+
+function render(text){
+  $('gTitle').textContent=goal.t;$('gText').textContent=goal.d;
+  $('tabs').innerHTML=GOALS.map(g=>`<button data-g="${g.id}" class="${g===goal?'on':''}">${g.t}</button>`).join('');
+  $('pen').innerHTML=pen.map((s,i)=>{
+    const ok=!goal.litter&&goal.ok(s);
+    return `<button class="sheep${sel.includes(i)?' sel':''}${ok?' win':''}" data-i="${i}" aria-pressed="${sel.includes(i)}" aria-label="Sheep ${i+1}: ${white(s)?'white':'black'}, ${polled(s)?'hornless':'horned'}, wool ${wool(s)}">
+    <span class="tag">${ok?'Matches the brief!':s.bought}</span>${sheepSVG(s)}
+    <span class="geno"><span class="al">${showG(s,'c')}</span><span class="al">${showG(s,'h')}</span></span>
+    <span class="ph">${white(s)?'White':'Black'}, ${polled(s)?'hornless':'horned'}</span>
+    <span class="tr">Wool<span class="bar"><i style="width:${wool(s)}%"></i></span><b>${wool(s)}</b></span></button>`}).join('');
+  $('breed').disabled=sel.length!==2||won;
+  $('buyB').disabled=$('buyW').disabled=pen.length>=10||won;
+  $('gen').textContent=gen;
+  punnetts();
+  if(text)$('msg').textContent=text;
+  draw();
+}
+function gametes(s,k){if(!hidden())return s[k];const D=k==='c'?'B':'H';return s[k].includes(D)?[D,'?']:s[k]}
+function square(k,el){
+  const D=k==='c'?'B':'H',r=D.toLowerCase(),name=k==='c'?['white','black']:['hornless','horned'];
+  if(sel.length<2){$(el).innerHTML=`<p class="hint">Select two sheep to see their Punnett square.</p>`;return}
+  const [A,B]=sel.map(i=>pen[i]),ga=gametes(A,k),gb=gametes(B,k);
+  let h=`<div class="ps"><div class="e"></div>${ga.map(g=>`<div class="h">${g}</div>`).join('')}`,rec=0,unk=0;
+  for(const y of gb){h+=`<div class="h">${y}</div>`;for(const x of ga){const g=ord([x,y]).join(''),isR=g===r+r,u=g.includes('?');
+    rec+=isR;unk+=u;h+=`<div class="c${isR?' rec':''}">${g}<small>${isR?name[1]:u?'?':name[0]}</small></div>`}}
+  h+='</div>';
+  h+=unk?`<p class="exp">Some alleles are hidden. A ${name[0]} sheep could be ${D}${D} or ${D}${r}. Breed and look at the lambs to find out.</p>`
+    :`<p class="exp">Predicted: <b>${(4-rec)/4*100}% ${name[0]}</b>, <b>${rec/4*100}% ${name[1]}</b>. In a litter of 8, about ${(4-rec)*2} ${name[0]} and ${rec*2} ${name[1]}.</p>`;
+  $(el).innerHTML=h;
+}
+function punnetts(){
+  square('c','psC');square('h','psH');
+  if(sel.length<2){$('woolExp').innerHTML='';return}
+  const [A,B]=sel.map(i=>pen[i]);
+  $('woolExp').innerHTML=`<p class="exp" style="margin-top:10px">Parents have ${longN(A)} and ${longN(B)} long alleles out of 8. Expect lambs to average about <b>${Math.round((longN(A)+longN(B))/2*12)}</b>, with some higher and some lower.</p>`;
+}
+function child(a,b){const g=(x,y)=>ord([pick(x),pick(y)]);
+  const ww=[];for(let L=0;L<4;L++){ww.push(pick([a.w[2*L],a.w[2*L+1]]),pick([b.w[2*L],b.w[2*L+1]]))}
+  return {c:g(a.c,b.c),h:g(a.h,b.h),w:ww,env:Math.round(gauss()*3),bought:''};
+}
+function breed(){
+  const [A,B]=sel.map(i=>pen[i]);
+  const pc=(A.c.filter(x=>x==='b').length*B.c.filter(x=>x==='b').length)/4,ph=(A.h.filter(x=>x==='h').length*B.h.filter(x=>x==='h').length)/4;
+  const desc=`${hidden()?'Two parents':A.c.join('')+' '+A.h.join('')+' × '+B.c.join('')+' '+B.h.join('')}`;
+  pen=Array.from({length:8},()=>child(A,B));gen++;sel=[];log();
+  const nb=pen.filter(s=>!white(s)).length,nh=pen.filter(s=>!polled(s)).length;
+  $('res').innerHTML=`<li><b>${desc}</b></li>
+   <li>Colour: got <b>${8-nb} white, ${nb} black</b>.${hidden()?'':` Predicted ${8-pc*8} : ${pc*8}.`}</li>
+   <li>Horns: got <b>${8-nh} hornless, ${nh} horned</b>.${hidden()?'':` Predicted ${8-ph*8} : ${ph*8}.`}</li>
+   <li>Wool: lambs range from <b>${Math.min(...pen.map(wool))}</b> to <b>${Math.max(...pen.map(wool))}</b>.</li>
+   ${nb&&hidden()?'<li>A black lamb means <b>both</b> parents must have carried b.</li>':''}`;
+  const win=goal.litter?goal.ok(pen):pen.some(goal.ok);
+  if(win){won=true;render(`Prize winner in generation ${gen}!`);
+    $('wText').textContent=`You met the brief “${goal.d}” in ${gen} generation${gen>1?'s':''}.${goal.id==='black'?' Black is recessive: both white parents were carriers (Bb).':''}${goal.litter?' At least one parent was homozygous for each dominant allele.':''} Try again with genotypes hidden.`;
+    $('modal').classList.add('show');$('close').focus()}
+  else render(`Generation ${gen}: eight new lambs.`);
+}
+function buy(black){
+  const s=wildOne(black?1:.4,.55,.3);if(black)s.c=['b','b'];s.bought=black?'Black ram (bb)':'Wild sheep';
+  pen.push(s);render(black?'The black ram is useful for a test cross: breed him with a white sheep.':'A wild sheep joins the pen.');
+}
+
+const ch=$('chart');
+function draw(){
+  const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;
+  const l=30,r=10,t=10,b=24,n=Math.max(hist.length-1,5),x=i=>l+i/n*(W-l-r),y=v=>t+(1-v/100)*(H-t-b);
+  let g='';for(const v of [0,25,50,75,100])g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  const step=Math.ceil(n/(W<520?4:8));for(let i=0;i<=n;i+=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${i}</text>`;
+  for(const [k,c] of [['b','var(--ink)'],['h','var(--blue)'],['w','#c99a2e']]){
+    g+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${hist.map((h,i)=>x(i)+','+y(h[k])).join(' ')}"/>`;
+    g+=`<circle cx="${x(hist.length-1)}" cy="${y(hist[hist.length-1][k])}" r="4" fill="${c}"/>`}
+  ch.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(ch);
+
+$('pen').addEventListener('click',e=>{const c=e.target.closest('.sheep');if(!c||won)return;const i=+c.dataset.i;
+  sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel.slice(-1),i];render(sel.length===2?'Check the Punnett squares, then breed.':'Pick one more parent.')});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;goal=GOALS.find(g=>g.id===b.dataset.g);start()});
+$('hide').onchange=()=>render();
+$('breed').onclick=breed;$('buyB').onclick=()=>buy(true);$('buyW').onclick=()=>buy(false);$('reset').onclick=start;
+$('close').onclick=()=>$('modal').classList.remove('show');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('show')});
+start();
+}
+</script>
+</body>
+</html>
