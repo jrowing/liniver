@@ -1,12 +1,156 @@
 {
-  "note": "Written by liniver.com/admin. Section order and labels, plus each resource's section, position and visibility.",
+  "note": "Written by liniver.com/admin. Section order and labels, plus each resource’s section, position and visibility.",
   "sections": [
-    {"folder": "y9", "label": "Year 9"},
-    {"folder": "y10", "label": "Year 10"},
-    {"folder": "y11", "label": "Year 11"},
-    {"folder": "y12", "label": "Year 12"},
-    {"folder": "y13", "label": "Year 13"},
-    {"folder": "general", "label": "General"}
+    {
+      "folder": "y9",
+      "label": "Year 9"
+    },
+    {
+      "folder": "y10",
+      "label": "Year 10"
+    },
+    {
+      "folder": "y11",
+      "label": "Year 11"
+    },
+    {
+      "folder": "y12",
+      "label": "Year 12"
+    },
+    {
+      "folder": "y13",
+      "label": "Year 13"
+    },
+    {
+      "folder": "general",
+      "label": "General"
+    }
   ],
-  "items": []
+  "items": [
+    {
+      "path": "classes/y9/carbon-cycle-research.html",
+      "state": "unlisted",
+      "title": "Carbon Cycle Research"
+    },
+    {
+      "path": "classes/y9/periodic-table-web-quest.html",
+      "state": "unlisted",
+      "title": "Web Quest: How the Periodic Table Was Built"
+    },
+    {
+      "path": "classes/y10/alloys-research.html",
+      "state": "unlisted",
+      "title": "Alloys Research"
+    },
+    {
+      "path": "classes/y10/blast-furnace-iron-production.html",
+      "state": "unlisted",
+      "title": "Blast Furnace Research"
+    },
+    {
+      "path": "classes/y10/em-spectrum-cover-lesson.html",
+      "state": "unlisted",
+      "title": "Cover Lesson: The Electromagnetic Spectrum"
+    },
+    {
+      "path": "classes/y10/exothermic-endothermic.html",
+      "state": "listed",
+      "title": "Exothermic and Endothermic Reactions"
+    },
+    {
+      "path": "classes/y10/metal-extraction-poster.html",
+      "state": "unlisted",
+      "title": "Metal Extraction Poster Task"
+    },
+    {
+      "path": "classes/y10/metals_nonmetals_lesson.html",
+      "state": "unlisted",
+      "title": "Metals & Non-Metals — General Properties"
+    },
+    {
+      "path": "classes/y10/space_explorer.html",
+      "state": "unlisted",
+      "title": "Space - the final frontier...."
+    },
+    {
+      "path": "classes/y10/stellar-lifecycle-igcse.html",
+      "state": "unlisted",
+      "title": "Stellar Lifecycles"
+    },
+    {
+      "path": "classes/y10/transition-metals-web-quest.html",
+      "state": "unlisted",
+      "title": "Transition Metals Web Quest"
+    },
+    {
+      "path": "classes/y11/antibiotic-resistance-web-quest.html",
+      "state": "unlisted",
+      "title": "Antibiotic Resistance Web Quest"
+    },
+    {
+      "path": "classes/y11/natural-and-artificial-selection-web-quest.html",
+      "state": "listed",
+      "title": "Natural and Artificial Selection Web Quests"
+    },
+    {
+      "path": "classes/y11/stis-hiv-aids.html",
+      "state": "unlisted",
+      "title": "STIs, HIV and AIDS"
+    },
+    {
+      "path": "classes/y12/electric-fields-practice.html",
+      "state": "unlisted",
+      "title": "Electric Fields: Self-Marking Practice"
+    },
+    {
+      "path": "classes/y13/mutual-induction.html",
+      "state": "unlisted",
+      "title": "Mutual Induction Between Two Coils"
+    },
+    {
+      "path": "classes/y13/physkr-revision-game.html",
+      "state": "unlisted",
+      "title": "Physkr: Physics Revision Conquest"
+    },
+    {
+      "path": "classes/y13/9702_summer_work.html",
+      "state": "unlisted",
+      "title": "Summer work"
+    },
+    {
+      "path": "classes/general/juggling-physics-lab.html",
+      "state": "unlisted",
+      "title": "Juggling Physics Lab"
+    },
+    {
+      "path": "classes/general/mark-the-machine.html",
+      "state": "listed",
+      "title": "Mark the Machine"
+    },
+    {
+      "path": "classes/general/metacognition.html",
+      "state": "listed",
+      "title": "Mastering Metacognition"
+    },
+    {
+      "path": "classes/general/next-steps-compass.html",
+      "state": "listed",
+      "title": "Next Steps Compass"
+    },
+    {
+      "path": "classes/general/space_slideshow.html",
+      "state": "unlisted",
+      "title": "Space Slideshow"
+    },
+    {
+      "path": "classes/general/spurious-school-science.html",
+      "state": "unlisted",
+      "title": "Spurious School Science"
+    },
+    {
+      "path": "classes/general/year7_poster_site.html",
+      "state": "unlisted",
+      "title": "Y7 Posters"
+    }
+  ]
 }
