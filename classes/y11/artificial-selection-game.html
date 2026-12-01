@@ -1,0 +1,224 @@
+---
+title: "Shepherd's Choice: Artificial Selection Game"
+description: "Breed sheep over generations to win a prize brief, and watch variation shrink."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shepherd's Choice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful farmyard game, clear enough for a Year 10 lesson
+   IDEA: a breeder's pen and a prize-show rosette card
+   PICTURE: the pen of eight hand-drawn sheep you choose from
+   COLOUR and TYPE: pasture green, sky, cream fleece, rosette red; Fredoka + Nunito
+   LAYOUT: title + challenge strip, pen full width, then controls, chart, notes */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f4dc,#0f1a12);--grass:light-dark(#7fbf4d,#2e5a2a);--grass2:light-dark(#5ea338,#244a22);
+--card:light-dark(#fffdf6,#18261b);--ink:light-dark(#1d2a17,#e8f0df);--mute:light-dark(#566650,#a8b8a0);
+--line:light-dark(#cfe1bd,#2c3f2e);--red:light-dark(#d23a2a,#ff6a55);--sky:light-dark(#cfe9fb,#14263a);--gold:#f2b632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:auto}
+header.band{padding-bottom:8px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 Fredoka,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 22px/1.2 Fredoka,sans-serif;margin:0 0 10px}
+.lead{margin:0;color:var(--mute);max-width:66ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.goal{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.ros{width:46px;height:46px;flex:none}
+.goal b{font:600 18px Fredoka,sans-serif;display:block}
+.goal span{color:var(--mute);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.field{background:linear-gradient(var(--sky) 0 46px,var(--grass) 46px);border-radius:24px;padding:58px 14px 14px;position:relative;box-shadow:inset 0 -10px 0 var(--grass2)}
+.field::before{content:"";position:absolute;left:14px;right:14px;top:30px;height:16px;border-top:5px solid #9b6b3c;border-bottom:5px solid #9b6b3c;opacity:.85}
+.pen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.sheep{background:var(--card);border:3px solid transparent;border-radius:16px;padding:6px 8px 10px;text-align:left;cursor:pointer;min-height:auto;font-weight:600;display:block;width:100%;transition:transform .15s}
+.sheep:hover{transform:translateY(-3px)}
+.sheep.sel{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.sheep.win{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold)}
+.sheep.weak{opacity:.5;cursor:not-allowed}
+.sheep svg{width:100%;height:auto;display:block}
+.tr{display:grid;grid-template-columns:3.6em minmax(0,1fr) 2em;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.tr b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:800;color:var(--red);min-height:18px;display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.msg{font-weight:800;flex:1 1 260px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:8px}
+.panel{background:var(--card);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.big{font:600 44px/1 Fredoka,sans-serif}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;transition:width .4s}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+details{margin-top:18px}summary{font:600 18px Fredoka,sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:6px}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:9}
+.modal.show{display:grid}
+.modal .panel{max-width:420px;text-align:center}
+@media(max-width:760px){.top,.stats{grid-template-columns:minmax(0,1fr)}.pen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.sheep{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Shepherd's Choice</h1>
+      <p class="lead">You are a breeder. Pick two sheep from your pen to be parents. Their lambs inherit a mix of their features, with a bit of random variation. Keep choosing until a lamb matches the prize brief.</p>
+    </div>
+    <div class="goal">
+      <svg class="ros" viewBox="0 0 46 46" aria-hidden="true"><path d="M15 30l-6 14 7-3 4 5 3-14zM31 30l6 14-7-3-4 5-3-14z" fill="#2a6fd6"/><circle cx="23" cy="20" r="18" fill="var(--red)"/><circle cx="23" cy="20" r="11" fill="var(--gold)"/></svg>
+      <div><b id="gTitle"></b><span id="gText"></span></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs" role="group" aria-label="Choose a challenge"></div>
+</header>
+
+<main class="band" style="padding-top:8px">
+  <div class="field"><div class="pen" id="pen"></div></div>
+  <div class="ctrl">
+    <button class="go" id="breed" disabled>Breed these two</button>
+    <button id="wild">Buy a wild ram (adds variation)</button>
+    <button id="reset">Start again</button>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+
+  <div class="stats">
+    <div class="panel">
+      <h2>Generation</h2>
+      <div class="big" id="gen">0</div>
+      <p style="margin:14px 0 0;font-weight:800">Genetic variation</p>
+      <div class="meter"><i id="var"></i></div>
+      <span id="varTxt" style="font-size:14px;color:var(--mute)"></span>
+    </div>
+    <div class="panel">
+      <h2>Average of the pen each generation</h2>
+      <div class="key"><span><i style="background:#c99a2e"></i>Wool</span><span><i style="background:#2a6fd6"></i>Size</span><span><i style="background:var(--ink)"></i>Fleece darkness</span></div>
+      <div class="fig"><svg id="chart" role="img" aria-label="Line chart of average traits by generation"></svg></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>Teacher notes: what the game shows</summary>
+    <ul>
+      <li><b>Variation:</b> no two sheep are the same. Selection only works because some individuals are better than others.</li>
+      <li><b>Selection by humans:</b> you, not the environment, decide which sheep breed. That is the difference between artificial and natural selection.</li>
+      <li><b>Inheritance:</b> lambs tend to sit between their parents, so the useful feature is passed on and builds up over generations.</li>
+      <li><b>Loss of variation:</b> breeding close relatives makes the pen more alike, so progress slows. Push it too far and some lambs are born weak (inbreeding depression).</li>
+      <li><b>Outbreeding:</b> buying a wild ram restores variation, but it drags the average back towards the wild type.</li>
+      <li><b>Trade-offs:</b> the two-trait briefs show that selecting for one feature can be slowed down by another.</li>
+    </ul>
+    <p style="color:var(--mute);font-size:14px">Simplified model: each trait is the parents' average plus random variation; variation shrinks each generation unless new stock is added. Real traits are controlled by many genes and dominance.</p>
+  </details>
+</main>
+
+<div class="modal" id="modal"><div class="panel">
+  <svg class="ros" viewBox="0 0 46 46" style="width:72px;height:72px" aria-hidden="true"><path d="M15 30l-6 14 7-3 4 5 3-14zM31 30l6 14-7-3-4 5-3-14z" fill="#2a6fd6"/><circle cx="23" cy="20" r="18" fill="var(--red)"/><circle cx="23" cy="20" r="11" fill="var(--gold)"/></svg>
+  <h2 id="wTitle">First prize!</h2><p id="wText"></p>
+  <button class="go" id="close">Keep looking</button>
+</div></div>
+
+<script>
+{
+const GOALS=[
+ {id:'woolly',t:'Woolliest sheep',d:'Wool 85 or more',ok:s=>s.wool>=85},
+ {id:'white',t:'Pure white fleece',d:'Wool 70+ and darkness 10 or less',ok:s=>s.wool>=70&&s.dark<=10},
+ {id:'mini',t:'Miniature woolly',d:'Size 15 or less and wool 60+',ok:s=>s.size<=15&&s.wool>=60},
+ {id:'giant',t:'Giant black sheep',d:'Size 85+ and darkness 85+',ok:s=>s.size>=85&&s.dark>=85}
+];
+const $=id=>document.getElementById(id);
+const cl=v=>Math.max(0,Math.min(100,Math.round(v)));
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const wildOne=()=>({wool:cl(30+gauss()*12),size:cl(50+gauss()*13),dark:cl(45+gauss()*22),weak:false,wild:true});
+let goal=GOALS[0],pen=[],sel=[],gen=0,div=1,hist=[],won=false;
+
+function start(){pen=Array.from({length:8},wildOne);sel=[];gen=0;div=1;hist=[];won=false;log();render('A pen of wild sheep. Choose two parents.')}
+function log(){const m=k=>pen.reduce((a,s)=>a+s[k],0)/pen.length;hist.push({wool:m('wool'),size:m('size'),dark:m('dark')})}
+
+function sheepSVG(s,i){
+  const sc=.62+s.size/100*.55, puffs=5+Math.round(s.wool/9), r=6+s.wool*.11;
+  const L=Math.round(96-s.dark*.8), fleece=`hsl(40 ${s.dark>60?8:25}% ${L}%)`, edge=`hsl(40 15% ${Math.max(8,L-14)}%)`;
+  let p='';for(let k=0;k<puffs;k++){const a=k/puffs*Math.PI*2;p+=`<circle cx="${60+Math.cos(a)*24}" cy="${52+Math.sin(a)*13}" r="${r}"/>`}
+  return `<svg viewBox="0 0 120 92" aria-hidden="true"><ellipse cx="60" cy="86" rx="${34*sc}" ry="4" fill="#0002"/>
+  <g transform="translate(60 86) scale(${sc}) translate(-60 -86)">
+   <g stroke="#3b2f2a" stroke-width="5" stroke-linecap="round"><path d="M44 62v22M54 64v21M68 64v21M78 62v22"/></g>
+   <g fill="${fleece}" stroke="${edge}" stroke-width="1.5">${p}<ellipse cx="60" cy="52" rx="27" ry="17"/></g>
+   <ellipse cx="60" cy="47" rx="20" ry="7" fill="#fff" opacity=".25"/>
+   <ellipse cx="91" cy="44" rx="10" ry="8" fill="#3b2f2a"/><ellipse cx="85" cy="38" rx="5" ry="3" fill="#2a201c" transform="rotate(-30 85 38)"/>
+   <circle cx="94" cy="42" r="1.8" fill="#fff"/></g></svg>`;
+}
+function bar(n,v){return `<div class="tr">${n}<span class="bar"><i style="width:${v}%"></i></span><b>${v}</b></div>`}
+function render(text){
+  $('gTitle').textContent=goal.t;$('gText').textContent=goal.d;
+  $('tabs').innerHTML=GOALS.map(g=>`<button data-g="${g.id}" class="${g===goal?'on':''}">${g.t}</button>`).join('');
+  $('pen').innerHTML=pen.map((s,i)=>{
+    const tag=s.weak?'Weak lamb, cannot breed':s.wild&&gen>0?'Wild ram':goal.ok(s)?'Matches the brief!':'';
+    return `<button class="sheep${sel.includes(i)?' sel':''}${s.weak?' weak':''}${goal.ok(s)&&!s.weak?' win':''}" data-i="${i}" aria-pressed="${sel.includes(i)}" aria-label="Sheep ${i+1}: wool ${s.wool}, size ${s.size}, darkness ${s.dark}">
+    <span class="tag">${tag}</span>${sheepSVG(s,i)}${bar('Wool',s.wool)}${bar('Size',s.size)}${bar('Dark',s.dark)}</button>`}).join('');
+  $('breed').disabled=sel.length!==2||won;
+  $('gen').textContent=gen;
+  const pc=Math.round(div*100);$('var').style.width=pc+'%';
+  $('var').style.background=pc>60?'var(--grass2)':pc>35?'var(--gold)':'var(--red)';
+  $('varTxt').textContent=pc>60?'Plenty of differences between sheep.':pc>35?'The flock is becoming alike. Progress will slow.':'Very inbred: lambs are near-identical and some are born weak.';
+  if(text)$('msg').textContent=text;
+  draw();
+}
+function breed(){
+  const [a,b]=sel.map(i=>pen[i]),sd=12*div;
+  gen++;div=Math.max(.15,div*.86);
+  pen=Array.from({length:8},()=>{
+    const c={wool:cl((a.wool+b.wool)/2+gauss()*sd),size:cl((a.size+b.size)/2+gauss()*sd),dark:cl((a.dark+b.dark)/2+gauss()*sd),wild:false};
+    c.weak=Math.random()<Math.max(0,(.45-div)*.9);return c});
+  sel=[];log();
+  const w=pen.find(s=>!s.weak&&goal.ok(s));
+  if(w){won=true;render(`Prize winner bred in generation ${gen}!`);
+    $('wText').textContent=`You bred a sheep that meets “${goal.d}” in ${gen} generation${gen>1?'s':''}. Starting average: wool ${Math.round(hist[0].wool)}, size ${Math.round(hist[0].size)}, darkness ${Math.round(hist[0].dark)}. Can you do it in fewer?`;
+    $('modal').classList.add('show');$('close').focus()}
+  else render(`Generation ${gen}: eight new lambs. Pick the two closest to the brief.`);
+}
+function wild(){
+  let i=pen.findIndex(s=>s.weak);if(i<0)i=pen.reduce((m,s,k)=>score(s)<score(pen[m])?k:m,0);
+  pen[i]=wildOne();div=Math.min(1,div+.25);sel=sel.filter(x=>x!==i);
+  render('A wild ram joins the pen. More variation, but he is very ordinary.');
+}
+function score(s){const g=goal.id;return g==='woolly'?s.wool:g==='white'?s.wool-s.dark:g==='mini'?s.wool-s.size:s.size+s.dark}
+
+const ch=$('chart');
+function draw(){
+  const W=ch.clientWidth,H=ch.clientHeight;if(!W)return;
+  const l=30,r=10,t=10,b=24,n=Math.max(hist.length-1,5);
+  const x=i=>l+i/n*(W-l-r),y=v=>t+(1-v/100)*(H-t-b);
+  let g='';for(const v of [0,25,50,75,100])g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  const step=W<520?Math.ceil(n/4):Math.ceil(n/8);
+  for(let i=0;i<=n;i+=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--mute)">${i}</text>`;
+  for(const [k,c] of [['wool','#c99a2e'],['size','#2a6fd6'],['dark','var(--ink)']]){
+    g+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${hist.map((h,i)=>x(i)+','+y(h[k])).join(' ')}"/>`;
+    const h=hist[hist.length-1];g+=`<circle cx="${x(hist.length-1)}" cy="${y(h[k])}" r="4" fill="${c}"/>`}
+  ch.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(ch);
+
+$('pen').addEventListener('click',e=>{const c=e.target.closest('.sheep');if(!c||won)return;const i=+c.dataset.i;
+  if(pen[i].weak)return;
+  sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel.slice(-1),i];
+  render(sel.length===2?'Ready to breed.':'Pick one more parent.')});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;goal=GOALS.find(g=>g.id===b.dataset.g);start()});
+$('breed').onclick=breed;$('wild').onclick=wild;$('reset').onclick=start;
+$('close').onclick=()=>$('modal').classList.remove('show');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('show')});
+start();
+}
+</script>
+</body>
+</html>
