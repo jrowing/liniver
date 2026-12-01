@@ -1,0 +1,192 @@
+---
+title: "Energy Changes: Start Here"
+description: "Overview of the Year 10 energy-changes pages: what each one covers, the order to use them, and an I-can checklist (0654)."
+layout: null
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy changes: start here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly guide for Year 10, short plain sentences.
+   IDEA: a route map: three stops from "what is it" to "why it happens".
+   PICTURE: a path of three stations, hot to cold, with numbered stops linking to the pages.
+   COLOUR and TYPE: white bench, hot red-orange and ice blue as in the lesson pages; Lexend titles, Atkinson Hyperlegible body.
+   LAYOUT: title + route, then one card per page, then key ideas and an I-can checklist. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101418);--panel:light-dark(#f2f4f6,#1a2027);--line:light-dark(#d5dade,#2e3740);
+--ink:light-dark(#121619,#eef1f3);--soft:light-dark(#4b555d,#a9b3bb);
+--hot:light-dark(#d9480f,#ff7a3d);--hotbg:light-dark(#fff0e8,#3a1a0c);
+--cold:light-dark(#1764c4,#5aa8ff);--coldbg:light-dark(#e8f2ff,#0d2238);--ok:light-dark(#1d7a3c,#5fd58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.2vw,52px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:21px}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--panel)}
+.hot{color:var(--hot)}.cold{color:var(--cold)}
+.tag{display:inline-block;font:700 14px Lexend,sans-serif;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 12px;margin-bottom:12px}
+.lede{font-size:19px}
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px;position:relative}
+.route::before{content:"";position:absolute;left:16.6%;right:16.6%;top:38px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--hot),#9a5fb0,var(--cold))}
+.stop{position:relative;text-align:center;padding:0 10px;text-decoration:none;color:var(--ink)}
+.stop .dot{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font:700 34px Lexend,sans-serif;color:#fff;border:5px solid var(--bg);box-shadow:0 6px 14px rgba(0,0,0,.18);transition:transform .2s}
+.stop:hover .dot,.stop:focus-visible .dot{transform:translateY(-4px)}
+.stop b{display:block;font-family:Lexend;font-size:18px;line-height:1.2}
+.stop span{font-size:15px;color:var(--soft)}
+.stop:focus-visible{outline:3px solid var(--cold);outline-offset:4px;border-radius:12px}
+@media(max-width:640px){.route{grid-template-columns:1fr;gap:14px}.route::before{left:41px;right:auto;top:40px;bottom:40px;width:8px;height:auto;background:linear-gradient(180deg,var(--hot),#9a5fb0,var(--cold))}
+.stop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;text-align:left;align-items:center;padding:0}.stop .dot{margin:0}}
+.cards{display:grid;gap:18px}
+.card{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.5vw,28px)}
+.card .num{font:700 15px Lexend,sans-serif;color:var(--soft)}
+.card ul{margin:6px 0 0;padding-left:1.2em}.card li{margin-bottom:5px}
+.side{border-left:1px solid var(--line);padding-left:22px;font-size:16px}
+.side dt{font-weight:700;margin-top:8px}.side dd{margin:0}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700}
+.go:hover{opacity:.88}.go:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+@media(max-width:760px){.card{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.idea{border-radius:14px;padding:16px 18px;background:var(--bg);border:1px solid var(--line)}
+.idea.e{background:var(--hotbg);border-color:transparent}.idea.n{background:var(--coldbg);border-color:transparent}
+.idea p{margin:0;font-size:16px}
+@media(max-width:600px){.ideas{grid-template-columns:1fr}}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.check small{color:var(--soft);display:block}
+.lvl{display:inline-block;font:700 12px Lexend,sans-serif;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;border:1px solid currentColor;color:var(--soft)}
+#done{font:700 20px Lexend,sans-serif;margin-top:14px}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){.stop .dot{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<span class="tag">Year 10 · IGCSE Co-ordinated Sciences 0654</span>
+<h1>Energy changes in reactions: start here</h1>
+<p class="lede">Some reactions make things <b class="hot">hotter</b>. Some make things <b class="cold">colder</b>. These three pages take you from <i>what</i> happens to <i>why</i> it happens. Do them in order.</p>
+<nav class="route" aria-label="The three pages in order">
+<a class="stop" href="exothermic-endothermic.html"><div class="dot" style="background:var(--hot)">1</div><div><b>Exothermic and endothermic</b><span>The lesson · 45 min</span></div></a>
+<a class="stop" href="hot-or-cold-energy-game.html"><div class="dot" style="background:#9a5fb0">2</div><div><b>Hot or Cold?</b><span>Practise and calculate</span></div></a>
+<a class="stop" href="break-and-make-bonds.html"><div class="dot" style="background:var(--cold)">3</div><div><b>Break and Make</b><span>Why: bond energies</span></div></a>
+</nav>
+</div>
+</header>
+
+<section class="band alt"><div class="wrap">
+<h2>What is on each page</h2>
+<div class="cards">
+
+<article class="card">
+<div>
+<div class="num">Page 1 · learn the idea</div>
+<h3>Exothermic and Endothermic Reactions</h3>
+<p>A step-by-step lesson. You find out what the two words mean by watching temperatures change.</p>
+<ul>
+<li>Starter: does a hand warmer or an ice pack feel hot or cold?</li>
+<li>Virtual lab: mix six reactions, read the thermometer, fill in a results table</li>
+<li>Energy diagrams: read them and test yourself on mystery diagrams</li>
+<li>Sort it, a quick quiz and an exit ticket</li>
+<li>Research task: choose a real-world question (hand warmers, cold packs, cooking fuels…)</li>
+</ul>
+<a class="go" href="exothermic-endothermic.html">Open page 1 →</a>
+</div>
+<dl class="side">
+<dt>Time</dt><dd>One 45-minute lesson. The research task is for homework or next lesson.</dd>
+<dt>You will be able to</dt><dd>Say if a reaction is exothermic or endothermic from a temperature change or an energy diagram.</dd>
+<dt>Extra</dt><dd>Challenge boxes introduce ΔH and activation energy.</dd>
+</dl>
+</article>
+
+<article class="card">
+<div>
+<div class="num">Page 2 · practise</div>
+<h3>Hot or Cold? Endothermic and Exothermic</h3>
+<p>A game with three parts. Use it to practise until you are quick and sure.</p>
+<ul>
+<li><b>Sort it:</b> 25 processes, from respiration to the thermite reaction. Use the arrow keys: ← endothermic, → exothermic.</li>
+<li><b>Energy profiles:</b> read energy diagrams and decide if ΔH is positive or negative.</li>
+<li><b>ΔH lab:</b> calculations using q = mcΔT (calorimetry), bond enthalpies and Hess's law.</li>
+</ul>
+<a class="go" href="hot-or-cold-energy-game.html">Open page 2 →</a>
+</div>
+<dl class="side">
+<dt>Levels</dt><dd><b>Core</b> for sorting and diagrams. <b>Advanced</b> for the calculations.</dd>
+<dt>Watch out</dt><dd>Some cards are changes of state, like ice melting. They take in or give out energy too.</dd>
+<dt>Good for</dt><dd>Starters, revision and homework.</dd>
+</dl>
+</article>
+
+<article class="card">
+<div>
+<div class="num">Page 3 · understand why</div>
+<h3>Break and Make: Bond Energies</h3>
+<p>Why are some reactions exothermic? It is all about bonds. Break the bonds in the reactants, then make the bonds in the products, and watch the energy staircase.</p>
+<ul>
+<li><b>Bond builder:</b> reactions such as hydrogen + chlorine, hydrogen + oxygen and making ammonia</li>
+<li>See energy <b class="cold">taken in</b> to break bonds and <b class="hot">given out</b> when bonds form</li>
+<li><b>Quick fire:</b> fast questions to test yourself</li>
+</ul>
+<a class="go" href="break-and-make-bonds.html">Open page 3 →</a>
+</div>
+<dl class="side">
+<dt>Levels</dt><dd><b>Core</b>: breaking takes in energy, making gives it out. <b>Advanced</b>: calculate ΔH from bond energies.</dd>
+<dt>The big idea</dt><dd>More energy given out making bonds than taken in breaking them means exothermic.</dd>
+</dl>
+</article>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The key ideas on one screen</h2>
+<div class="ideas">
+<div class="idea e"><h3 class="hot">Exothermic</h3><p>Thermal energy goes <b>out</b> to the surroundings. Temperature goes <b>up</b>. Products are <b>lower</b> on the energy diagram. ΔH is <b>negative</b>.</p></div>
+<div class="idea n"><h3 class="cold">Endothermic</h3><p>Thermal energy comes <b>in</b> from the surroundings. Temperature goes <b>down</b>. Products are <b>higher</b> on the energy diagram. ΔH is <b>positive</b>.</p></div>
+<div class="idea"><h3>Surroundings</h3><p>Everything around the reaction: water, beaker, thermometer, air. We measure <b>their</b> temperature.</p></div>
+<div class="idea"><h3>Bonds</h3><p><b class="cold">Breaking</b> bonds takes in energy. <b class="hot">Making</b> bonds gives out energy. The difference decides the type of reaction.</p></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Check yourself: I can…</h2>
+<p>Tick each one when you can do it. Your ticks stay on this device.</p>
+<ul class="check" id="check"></ul>
+<p id="done" aria-live="polite"></p>
+</div></section>
+
+<footer>Year 10 energy changes · IGCSE Co-ordinated Sciences 0654. Statements marked Supplement go beyond the core.</footer>
+
+<script>
+{
+const I=[
+ ['say what exothermic and endothermic mean','Page 1',0],
+ ['use a temperature change to decide if a reaction is exothermic or endothermic','Page 1',0],
+ ['give two examples of each type','Pages 1 and 2',0],
+ ['read an energy (reaction pathway) diagram','Pages 1 and 2',0],
+ ['say if ΔH is positive or negative','Pages 1 and 2',1],
+ ['label activation energy on an energy diagram','Page 1 challenge',1],
+ ['explain that breaking bonds takes in energy and making bonds gives it out','Page 3',1],
+ ['calculate ΔH from bond energies','Pages 2 and 3, Advanced',1]];
+const K='liniver-y10-energy-checks';
+let s=[];try{s=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const box=document.getElementById('check'),done=document.getElementById('done');
+box.innerHTML=I.map(([t,w,sup],i)=>`<li><label><input type="checkbox" data-i="${i}" ${s[i]?'checked':''}><span>I can ${t}${sup?'<span class="lvl">Supplement</span>':''}<small>Practise on: ${w}</small></span></label></li>`).join('');
+const upd=()=>{const n=s.filter(Boolean).length;done.textContent=`${n} of ${I.length} ticked`+(n===I.length?'. Great work: you are ready for the test.':'');};
+box.addEventListener('change',e=>{const i=+e.target.dataset.i;s[i]=e.target.checked;try{localStorage.setItem(K,JSON.stringify(s))}catch(err){}upd();});
+upd();
+}
+</script>
+</body>
+</html>
