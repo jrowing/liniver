@@ -1,3 +1,4 @@
+# Section order and labels are now set at liniver.com/admin (saved in _data/admin.json, which takes priority over this file).
 # OPTIONAL. Every subfolder of /classes/ appears on the site automatically.
 # Use this file only to give a folder a nicer label or to fix the order.
 # Folders listed here come first, in this order; any others follow alphabetically,

@@ -14,3 +14,7 @@ collections:
   classes:
     output: true
     permalink: /classes/:name
+
+# >>> admin:off — managed by liniver.com/admin (pages switched "off" are left out of the site). Edit with care.
+exclude: [Gemfile, Gemfile.lock, node_modules, vendor]
+# <<< admin:off

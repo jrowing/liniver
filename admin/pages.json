@@ -1,0 +1,16 @@
+---
+layout: null
+permalink: /admin/pages.json
+sitemap: false
+---
+{%- comment -%} Titles of every page under classes/, for the admin screen (including hidden and unlisted ones). {%- endcomment -%}
+[
+{%- assign first = true -%}
+{%- for f in site.pages -%}
+  {%- assign _p = f.path | prepend: "/" | replace: "//", "/" -%}
+  {%- assign _parts = _p | split: "/" -%}
+  {%- if _parts[1] != "classes" -%}{%- continue -%}{%- endif -%}
+  {%- unless first -%},{%- endunless -%}{%- assign first = false -%}
+  {"path": {{ _p | remove_first: "/" | jsonify }}, "title": {{ f.title | jsonify }}, "description": {{ f.description | strip_newlines | jsonify }}, "hidden": {{ f.hidden | default: false | jsonify }}, "url": {{ f.url | jsonify }}}
+{%- endfor -%}
+]

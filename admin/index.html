@@ -1,0 +1,600 @@
+---
+layout: null
+permalink: /admin/
+sitemap: false
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Liniver</title>
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 24px 20px 120px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+  button, .btn {
+    font: inherit; cursor: pointer; border-radius: 8px; padding: 8px 14px;
+    border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-decoration: none;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent-strong); border-color: var(--accent-strong); font-weight: 600; }
+  button.primary:hover { background: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=password], input[type=text] {
+    font: inherit; width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  label { display: block; margin: 14px 0 6px; font-weight: 600; }
+
+  /* Lock / setup panels */
+  .panel { max-width: 440px; margin: 10vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+  .panel h1 { margin-top: 0; }
+  .panel .row { display: flex; gap: 10px; margin-top: 18px; align-items: center; }
+  .err { color: #f87171; min-height: 1.4em; margin-top: 10px; }
+  .help { font-size: .88rem; color: var(--muted); }
+  .help ol { padding-left: 20px; margin: 8px 0; }
+  .help li { margin: 4px 0; }
+
+  /* Editor */
+  .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .head .spacer { flex: 1; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 20px; font-size: .85rem; color: var(--muted); }
+  .legend b { color: var(--text); }
+  .section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 16px; }
+  .sec-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .sec-head input { font-weight: 700; font-size: 1.05rem; background: transparent; border-color: transparent; padding: 6px 8px; }
+  .sec-head input:hover, .sec-head input:focus { border-color: var(--line); background: var(--bg); }
+  .sec-id { font-family: ui-monospace, monospace; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .handle { cursor: grab; color: var(--muted); padding: 4px 6px; user-select: none; touch-action: none; font-size: 1.1rem; line-height: 1; }
+  .handle:active { cursor: grabbing; }
+  .items { list-style: none; margin: 0; padding: 8px; min-height: 48px; }
+  .items:empty::after { content: "Drag pages here"; display: block; text-align: center; color: var(--muted); font-size: .85rem; padding: 12px; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); margin: 6px 0; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .p { font-family: ui-monospace, monospace; font-size: .75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .tag { font-size: .7rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; color: var(--muted); }
+  .item.unlisted { border-style: dashed; }
+  .item.unlisted .t { color: #fbbf24; }
+  .item.off { opacity: .5; }
+  .item.off .t { text-decoration: line-through; }
+  .item a.open { font-size: .85rem; white-space: nowrap; }
+  .item a.open.disabled { pointer-events: none; color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+  .seg button { border: 0; border-radius: 0; padding: 5px 9px; font-size: .8rem; background: transparent; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed=true][data-v=listed] { background: #166534; color: #fff; }
+  .seg button[aria-pressed=true][data-v=unlisted] { background: #92400e; color: #fff; }
+  .seg button[aria-pressed=true][data-v=off] { background: #374151; color: #fff; }
+  .sortable-ghost { opacity: .35; }
+  .sortable-chosen { box-shadow: 0 0 0 2px var(--accent); }
+
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 600;
+    background: rgba(11, 18, 32, .96); border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .savebar-inner { max-width: 920px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
+  .savebar .status { flex: 1; color: var(--muted); font-size: .9rem; }
+  .savebar .status.dirty { color: #fbbf24; }
+  .savebar .status.ok { color: #4ade80; }
+  .savebar .status.bad { color: #f87171; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 640px) {
+    .item { flex-wrap: wrap; }
+    .item .info { flex-basis: calc(100% - 40px); }
+    .seg { margin-left: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="v-loading" class="panel"><p class="muted">Loading…</p></div>
+
+<!-- First-time setup -->
+<div id="v-setup" class="panel" hidden>
+  <h1>Set up admin</h1>
+  <p class="muted small">One-time setup. Your GitHub token is encrypted with the password you choose here, so after this you only need the password.</p>
+  <div class="help">
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+      <li>Repository access: <b>Only select repositories → jrowing/liniver</b>.</li>
+      <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
+      <li>Set an expiry you're happy with, generate it, and paste it below.</li>
+    </ol>
+  </div>
+  <form id="f-setup" autocomplete="off">
+    <label for="s-token">GitHub token</label>
+    <input id="s-token" type="password" placeholder="github_pat_…" required>
+    <label for="s-pw">Choose a password</label>
+    <input id="s-pw" type="password" minlength="12" required autocomplete="new-password">
+    <p class="help">At least 12 characters. A few random words works well — the encrypted token is in a public file, so a long password is what keeps it safe.</p>
+    <label for="s-pw2">Type it again</label>
+    <input id="s-pw2" type="password" required autocomplete="new-password">
+    <div class="err" id="s-err"></div>
+    <div class="row"><button class="primary" type="submit" id="s-go">Save and unlock</button></div>
+  </form>
+</div>
+
+<!-- Unlock -->
+<div id="v-lock" class="panel" hidden>
+  <h1>Liniver admin</h1>
+  <form id="f-lock">
+    <label for="l-pw">Password</label>
+    <input id="l-pw" type="password" required autocomplete="current-password" autofocus>
+    <div class="err" id="l-err"></div>
+    <div class="row"><button class="primary" type="submit" id="l-go">Unlock</button><a class="small" href="{{ '/' | relative_url }}?skip">Back to the site</a></div>
+  </form>
+</div>
+
+<!-- Editor -->
+<div id="v-edit" hidden>
+  <div class="wrap">
+    <div class="head">
+      <h1>Liniver admin</h1>
+      <span class="spacer"></span>
+      <a class="btn" href="{{ '/' | relative_url }}?skip" target="_blank" rel="noopener">View site</a>
+      <button type="button" id="b-addsec">Add section</button>
+      <button type="button" id="b-settings">Password / token</button>
+      <button type="button" id="b-lock">Lock</button>
+    </div>
+    <div class="legend">
+      <span>Drag <b>⠿</b> to reorder pages or move them between sections; drag a section's ⠿ to reorder sections.</span>
+      <span><b>Listed</b> on the homepage · <b>Unlisted</b> works by direct link only · <b>Off</b> not on the site at all</span>
+    </div>
+    <div id="sections"></div>
+  </div>
+  <div class="savebar"><div class="savebar-inner">
+    <span class="status" id="status">No changes.</span>
+    <button type="button" id="b-discard" disabled>Discard</button>
+    <button type="button" class="primary" id="b-save" disabled>Save</button>
+  </div></div>
+</div>
+
+<!-- Settings dialog -->
+<div id="v-settings" class="panel" hidden>
+  <h1>Password / token</h1>
+  <form id="f-settings" autocomplete="off">
+    <label for="c-token">New GitHub token <span class="muted small">(leave blank to keep the current one)</span></label>
+    <input id="c-token" type="password" placeholder="github_pat_…">
+    <label for="c-pw">New password</label>
+    <input id="c-pw" type="password" minlength="12" required autocomplete="new-password">
+    <label for="c-pw2">Type it again</label>
+    <input id="c-pw2" type="password" required autocomplete="new-password">
+    <div class="err" id="c-err"></div>
+    <div class="row"><button class="primary" type="submit" id="c-go">Save</button><button type="button" id="c-cancel">Cancel</button></div>
+  </form>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var OWNER = 'jrowing', REPO = 'liniver', BRANCH = 'main';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
+  var KEY_PATH = 'admin/key.json', DATA_PATH = '_data/admin.json', CONFIG_PATH = '_config.yml';
+  var SITE_ROOT = {{ '/' | relative_url | jsonify }};
+  var ITER = 600000;
+  var MARK_START = '# >>> admin:off', MARK_END = '# <<< admin:off';
+  var DEFAULT_EXCLUDES = ['Gemfile', 'Gemfile.lock', 'node_modules', 'vendor'];
+
+  var token = null;      // decrypted GitHub token (memory / this tab only)
+  var state = null;      // { sections: [{folder,label}], items: {path: item} , order: {folder: [paths]} }
+  var saved = null;      // JSON snapshot of last saved state, to detect changes
+  var extensions = [];
+
+  function $(id) { return document.getElementById(id); }
+  function show(id) {
+    ['v-loading', 'v-setup', 'v-lock', 'v-edit', 'v-settings'].forEach(function (v) { $(v).hidden = v !== id; });
+  }
+
+  // ---------- base64 / crypto ----------
+  function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(str) { var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  function utf8FromB64(str) { return new TextDecoder().decode(unb64(str.replace(/\s/g, ''))); }
+
+  function deriveKey(password, salt, iter) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base,
+        { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function encryptToken(tok, password) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKey(password, salt, ITER).then(function (key) {
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(tok));
+    }).then(function (ct) {
+      return JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA256', iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) }, null, 2) + '\n';
+    });
+  }
+  function decryptToken(blob, password) {
+    return deriveKey(password, unb64(blob.salt), blob.iter).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(blob.iv) }, key, unb64(blob.ct));
+    }).then(function (pt) { return new TextDecoder().decode(pt); });
+  }
+
+  // ---------- GitHub API ----------
+  function gh(path, opts) {
+    opts = opts || {};
+    var headers = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    return fetch(path.indexOf('http') === 0 ? path : API + path, {
+      method: opts.method || 'GET', headers: headers, cache: 'no-store',
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function (r) {
+      if (r.status === 404 && opts.allow404) return null;
+      if (!r.ok) return r.text().then(function (t) {
+        var msg = t; try { msg = JSON.parse(t).message; } catch (e) {}
+        var err = new Error('GitHub said: ' + r.status + ' ' + msg); err.status = r.status; throw err;
+      });
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  function readFile(path, ref) {
+    return gh('/contents/' + path + '?ref=' + encodeURIComponent(ref), { allow404: true })
+      .then(function (j) { return j ? utf8FromB64(j.content) : null; });
+  }
+  // Commit several text files to BRANCH in one commit.
+  function commitFiles(files, message) {
+    var headSha;
+    return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
+      headSha = ref.object.sha;
+      return gh('/git/commits/' + headSha);
+    }).then(function (c) {
+      return gh('/git/trees', { method: 'POST', body: {
+        base_tree: c.tree.sha,
+        tree: files.map(function (f) { return { path: f.path, mode: '100644', type: 'blob', content: f.content }; })
+      } });
+    }).then(function (tree) {
+      return gh('/git/commits', { method: 'POST', body: { message: message, tree: tree.sha, parents: [headSha] } });
+    }).then(function (commit) {
+      return gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: commit.sha } });
+    });
+  }
+
+  // ---------- key file ----------
+  function fetchKey() {
+    // Prefer GitHub's copy (always current); fall back to the published one.
+    return fetch('https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + KEY_PATH + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (r.ok) return r.json(); if (r.status === 404) return null; throw new Error(); })
+      .catch(function () {
+        return fetch(SITE_ROOT + KEY_PATH + '?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; });
+      });
+  }
+  function checkToken(tok) {
+    var keep = token; token = tok;
+    return gh('').then(function (repo) {
+      if (!repo.permissions || !repo.permissions.push) throw new Error('That token can read liniver but can’t change it. Give it Contents: Read and write.');
+      return tok;
+    }).catch(function (e) {
+      token = keep;
+      if (e.status === 401) throw new Error('GitHub didn’t accept that token. Check it was copied in full and hasn’t expired.');
+      if (e.status === 404) throw new Error('That token can’t see jrowing/liniver. Add the repository to the token.');
+      throw e;
+    });
+  }
+
+  // ---------- setup / unlock ----------
+  function busy(btn, on, text) { btn.disabled = on; if (text) btn.textContent = text; }
+
+  $('f-setup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var tok = $('s-token').value.trim(), pw = $('s-pw').value, pw2 = $('s-pw2').value, err = $('s-err'), btn = $('s-go');
+    err.textContent = '';
+    if (pw.length < 12) { err.textContent = 'Use at least 12 characters.'; return; }
+    if (pw !== pw2) { err.textContent = 'The passwords don’t match.'; return; }
+    busy(btn, true, 'Checking token…');
+    checkToken(tok).then(function () {
+      busy(btn, true, 'Encrypting…');
+      return encryptToken(tok, pw);
+    }).then(function (blob) {
+      token = tok;
+      busy(btn, true, 'Saving…');
+      return commitFiles([{ path: KEY_PATH, content: blob }], 'Admin: set up encrypted token');
+    }).then(function () {
+      remember(); return openEditor();
+    }).catch(function (e2) {
+      token = null; err.textContent = e2.message || String(e2); busy(btn, false, 'Save and unlock');
+    });
+  });
+
+  $('f-lock').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('l-err'), btn = $('l-go');
+    err.textContent = ''; busy(btn, true, 'Unlocking…');
+    fetchKey().then(function (blob) {
+      if (!blob) { show('v-setup'); return; }
+      return decryptToken(blob, $('l-pw').value).then(function (tok) {
+        token = tok; $('l-pw').value = ''; remember(); return openEditor();
+      }, function () { throw new Error('Wrong password.'); });
+    }).catch(function (e2) {
+      token = null; err.textContent = e2.message || String(e2); busy(btn, false, 'Unlock');
+    });
+  });
+
+  function remember() { try { sessionStorage.setItem('liniver-admin', token); } catch (e) {} }
+  function forget() { token = null; try { sessionStorage.removeItem('liniver-admin'); } catch (e) {} }
+
+  $('b-lock').addEventListener('click', function () {
+    if (isDirty() && !confirm('You have unsaved changes. Lock anyway and lose them?')) return;
+    forget(); state = saved = null; $('sections').innerHTML = ''; busy($('l-go'), false, 'Unlock'); show('v-lock');
+  });
+
+  // ---------- settings (change password / token) ----------
+  $('b-settings').addEventListener('click', function () { $('c-err').textContent = ''; show('v-settings'); });
+  $('c-cancel').addEventListener('click', function () { show('v-edit'); });
+  $('f-settings').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var newTok = $('c-token').value.trim(), pw = $('c-pw').value, err = $('c-err'), btn = $('c-go');
+    err.textContent = '';
+    if (pw.length < 12) { err.textContent = 'Use at least 12 characters.'; return; }
+    if (pw !== $('c-pw2').value) { err.textContent = 'The passwords don’t match.'; return; }
+    busy(btn, true, 'Saving…');
+    (newTok ? checkToken(newTok) : Promise.resolve(token)).then(function (tok) {
+      return encryptToken(tok, pw).then(function (blob) {
+        token = tok;
+        return commitFiles([{ path: KEY_PATH, content: blob }], 'Admin: change password');
+      });
+    }).then(function () {
+      remember(); ['c-token', 'c-pw', 'c-pw2'].forEach(function (i) { $(i).value = ''; });
+      busy(btn, false, 'Save'); show('v-edit'); setStatus('Password updated.', 'ok');
+    }).catch(function (e2) { err.textContent = e2.message || String(e2); busy(btn, false, 'Save'); });
+  });
+
+  // ---------- loading the site's structure ----------
+  function autoTitle(raw) {
+    var h = raw.replace(/[-_]/g, ' ');
+    return h.charAt(0).toUpperCase() + h.slice(1);
+  }
+  function parseExtensions(cfg) {
+    var m = cfg.match(/^listed_extensions:\s*\[([^\]]*)\]/m);
+    return m ? m[1].split(',').map(function (s) { return s.trim().replace(/^["']|["']$/g, '').toLowerCase(); }).filter(Boolean) : ['html', 'htm', 'md', 'pdf'];
+  }
+  function parseOff(cfg) {
+    var i = cfg.indexOf(MARK_START), j = cfg.indexOf(MARK_END);
+    if (i < 0 || j < 0) return [];
+    var block = cfg.slice(i, j), out = [], re = /["']?(classes\/[^"'\],\n]+)["']?/g, m;
+    while ((m = re.exec(block))) out.push(m[1].trim());
+    return out;
+  }
+  function excludeBlock(offPaths) {
+    var list = DEFAULT_EXCLUDES.concat(offPaths);
+    return MARK_START + ' — managed by liniver.com/admin (pages switched "off" are left out of the site). Edit with care.\n' +
+      'exclude:\n' + list.map(function (p) { return '  - ' + JSON.stringify(p); }).join('\n') + '\n' + MARK_END;
+  }
+  function withExcludes(cfg, offPaths) {
+    var i = cfg.indexOf(MARK_START), j = cfg.indexOf(MARK_END);
+    if (i >= 0 && j > i) return cfg.slice(0, i) + excludeBlock(offPaths) + cfg.slice(j + MARK_END.length);
+    return cfg.replace(/\s*$/, '\n\n') + excludeBlock(offPaths) + '\n';
+  }
+  function offEntry(item) { return item.mini ? item.path.replace(/index\.html$/, '') : item.path; }
+
+  function openEditor() {
+    show('v-loading');
+    var headSha;
+    return gh('/git/ref/heads/' + BRANCH).then(function (ref) {
+      headSha = ref.object.sha;
+      return Promise.all([
+        gh('/git/trees/' + headSha + '?recursive=1'),
+        readFile(CONFIG_PATH, headSha),
+        readFile(DATA_PATH, headSha),
+        fetch(SITE_ROOT + 'admin/pages.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      ]);
+    }).then(function (res) {
+      var tree = res[0].tree, cfg = res[1] || '', data = {}, manifest = res[3] || [];
+      try { data = JSON.parse(res[2] || '{}'); } catch (e) { data = {}; }
+      extensions = parseExtensions(cfg);
+      var offFromCfg = parseOff(cfg);
+      var meta = {}; manifest.forEach(function (m) { meta[m.path] = m; });
+      var adminItems = {}; (data.items || []).forEach(function (it, i) { it._i = i; adminItems[it.path] = it; });
+
+      var items = {}, physicalFolders = {};
+      tree.forEach(function (n) {
+        if (n.type !== 'blob') return;
+        var parts = n.path.split('/');
+        if (parts[0] !== 'classes') return;
+        var fname = parts[parts.length - 1], ext = fname.split('.').pop().toLowerCase(), raw, mini = false;
+        if (parts.length === 3 && fname !== 'index.html') raw = fname.replace(/\.[^.]+$/, '');
+        else if (parts.length === 4 && fname === 'index.html') { raw = parts[2]; mini = true; }
+        else return;
+        if (extensions.indexOf(ext) < 0) return;
+        physicalFolders[parts[1]] = true;
+        var m = meta[n.path] || {}, a = adminItems[n.path] || {};
+        var st = a.state || (m.hidden ? 'unlisted' : 'listed');
+        if (offFromCfg.indexOf(n.path) >= 0 || offFromCfg.indexOf(n.path.replace(/index\.html$/, '')) >= 0) st = 'off';
+        var tag = (['html', 'htm', 'md'].indexOf(ext) >= 0 || mini) ? '' : ext.toUpperCase();
+        items[n.path] = {
+          path: n.path, folder: parts[1], section: a.section || parts[1], state: st, mini: mini, tag: tag,
+          title: m.title || a.title || autoTitle(raw),
+          url: m.url || ('/' + (mini ? n.path.replace(/index\.html$/, '') : n.path)),
+          _i: a._i === undefined ? Infinity : a._i
+        };
+      });
+
+      // Sections: saved list first, then any folder or section in use that isn't in it.
+      var sections = (data.sections || []).map(function (s) { return { folder: s.folder, label: s.label }; });
+      if (!sections.length) sections = [{{ site.data.sections | jsonify }}][0].map(function (s) { return { folder: s.folder, label: s.label }; });
+      var known = sections.map(function (s) { return s.folder; });
+      Object.keys(items).map(function (p) { return items[p].section; }).concat(Object.keys(physicalFolders)).sort().forEach(function (f) {
+        if (known.indexOf(f) < 0) { known.push(f); sections.push({ folder: f, label: autoTitle(f) }); }
+      });
+
+      var order = {};
+      sections.forEach(function (s) { order[s.folder] = []; });
+      Object.keys(items).map(function (p) { return items[p]; }).sort(function (x, y) {
+        if (x._i !== y._i) return x._i < y._i ? -1 : 1;
+        var a = (x.title + '|' + x.url).toLowerCase(), b = (y.title + '|' + y.url).toLowerCase();
+        return a < b ? -1 : a > b ? 1 : 0;
+      }).forEach(function (it) { order[it.section].push(it.path); });
+
+      state = { sections: sections, items: items, order: order };
+      saved = snapshot();
+      render(); show('v-edit'); setStatus('No changes.');
+    }).catch(function (e) {
+      if (e.status === 401) { forget(); show('v-lock'); $('l-err').textContent = 'The saved token no longer works (expired?). Unlock, then use “Password / token” to paste a new one.'; busy($('l-go'), false, 'Unlock'); return; }
+      show('v-edit'); setStatus(e.message || String(e), 'bad');
+    });
+  }
+
+  // ---------- rendering ----------
+  var sortables = [];
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  function render() {
+    sortables.forEach(function (s) { s.destroy(); }); sortables = [];
+    var host = $('sections'); host.innerHTML = '';
+    state.sections.forEach(function (sec) {
+      var label = el('input', { type: 'text', value: sec.label, 'aria-label': 'Section name' });
+      label.addEventListener('input', function () { sec.label = label.value; changed(); });
+      var list = el('ul', { cls: 'items', 'data-folder': sec.folder });
+      var del = null;
+      if (!state.order[sec.folder].length) {
+        del = el('button', { type: 'button', text: 'Remove', title: 'Remove this empty section' });
+        del.addEventListener('click', function () {
+          state.sections = state.sections.filter(function (s) { return s !== sec; }); delete state.order[sec.folder]; render(); changed();
+        });
+      }
+      var box = el('section', { cls: 'section', 'data-folder': sec.folder }, [
+        el('div', { cls: 'sec-head' }, [el('span', { cls: 'handle sec-handle', text: '⠿', title: 'Drag to reorder sections', 'aria-hidden': 'true' }), label, el('span', { cls: 'sec-id', text: '#' + sec.folder }), del]),
+        list
+      ]);
+      state.order[sec.folder].forEach(function (p) { list.appendChild(renderItem(state.items[p])); });
+      host.appendChild(box);
+      sortables.push(Sortable.create(list, {
+        group: 'items', handle: '.item-handle', animation: 150, onEnd: readOrderFromDom
+      }));
+    });
+    sortables.push(Sortable.create(host, { handle: '.sec-handle', draggable: '.section', animation: 150, onEnd: readOrderFromDom }));
+  }
+
+  function renderItem(it) {
+    var li = el('li', { cls: 'item ' + it.state, 'data-path': it.path });
+    var title = el('div', { cls: 't', text: it.title });
+    if (it.tag) title.appendChild(el('span', { cls: 'tag', text: it.tag }));
+    var where = it.path + (it.folder !== it.section ? '  (shown under ' + labelOf(it.section) + ')' : '');
+    var open = el('a', { cls: 'open' + (it.state === 'off' ? ' disabled' : ''), href: it.url, target: '_blank', rel: 'noopener', text: 'Open ↗' });
+    var seg = el('div', { cls: 'seg', role: 'group', 'aria-label': 'Visibility of ' + it.title });
+    [['listed', 'Listed'], ['unlisted', 'Unlisted'], ['off', 'Off']].forEach(function (o) {
+      var b = el('button', { type: 'button', 'data-v': o[0], 'aria-pressed': String(it.state === o[0]), text: o[1] });
+      b.addEventListener('click', function () {
+        it.state = o[0];
+        li.className = 'item ' + it.state;
+        open.className = 'open' + (it.state === 'off' ? ' disabled' : '');
+        seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        changed();
+      });
+      seg.appendChild(b);
+    });
+    li.appendChild(el('span', { cls: 'handle item-handle', text: '⠿', title: 'Drag to move', 'aria-hidden': 'true' }));
+    li.appendChild(el('div', { cls: 'info' }, [title, el('div', { cls: 'p', text: where, title: where })]));
+    li.appendChild(open);
+    li.appendChild(seg);
+    return li;
+  }
+  function labelOf(folder) { var s = state.sections.filter(function (x) { return x.folder === folder; })[0]; return s ? s.label : folder; }
+
+  function readOrderFromDom() {
+    var secs = [], order = {};
+    document.querySelectorAll('#sections > .section').forEach(function (box) {
+      var f = box.getAttribute('data-folder');
+      secs.push(state.sections.filter(function (s) { return s.folder === f; })[0]);
+      order[f] = [];
+      box.querySelectorAll('.item').forEach(function (li) {
+        var p = li.getAttribute('data-path'); order[f].push(p); state.items[p].section = f;
+      });
+    });
+    state.sections = secs; state.order = order;
+    setTimeout(function () { render(); changed(); }, 0);
+  }
+
+  $('b-addsec').addEventListener('click', function () {
+    var name = prompt('Name of the new section (e.g. "Year 8" or "Revision"):');
+    if (!name || !name.trim()) return;
+    var base = name.trim().toLowerCase().replace(/^year\s*/, 'y').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section', id = base, n = 2;
+    while (state.order[id]) id = base + '-' + n++;
+    state.sections.push({ folder: id, label: name.trim() }); state.order[id] = [];
+    render(); changed();
+    window.scrollTo(0, document.body.scrollHeight);
+  });
+
+  // ---------- change tracking / saving ----------
+  function buildData() {
+    var items = [];
+    state.sections.forEach(function (s) {
+      state.order[s.folder].forEach(function (p) {
+        var it = state.items[p], o = { path: p, state: it.state, title: it.title };
+        if (it.section !== it.folder) o.section = it.section;
+        items.push(o);
+      });
+    });
+    return {
+      note: 'Written by liniver.com/admin. Section order and labels, plus each resource’s section, position and visibility.',
+      sections: state.sections.map(function (s) { return { folder: s.folder, label: s.label.trim() || autoTitle(s.folder) }; }),
+      items: items
+    };
+  }
+  function snapshot() { return JSON.stringify(buildData()); }
+  function isDirty() { return !!(state && saved !== snapshot()); }
+  function setStatus(text, kind) { var s = $('status'); s.textContent = text; s.className = 'status' + (kind ? ' ' + kind : ''); }
+  function changed() {
+    var d = isDirty();
+    $('b-save').disabled = !d; $('b-discard').disabled = !d;
+    setStatus(d ? 'Unsaved changes.' : 'No changes.', d ? 'dirty' : '');
+  }
+  window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('b-discard').addEventListener('click', function () {
+    if (confirm('Throw away your unsaved changes?')) openEditor();
+  });
+
+  $('b-save').addEventListener('click', function () {
+    var btn = $('b-save'), data = buildData();
+    var off = Object.keys(state.items).map(function (p) { return state.items[p]; })
+      .filter(function (it) { return it.state === 'off'; }).map(offEntry).sort();
+    busy(btn, true, 'Saving…'); $('b-discard').disabled = true; setStatus('Saving…');
+    gh('/git/ref/heads/' + BRANCH).then(function (ref) {
+      return readFile(CONFIG_PATH, ref.object.sha);   // latest copy, so other edits to the config are kept
+    }).then(function (cfg) {
+      return commitFiles([
+        { path: DATA_PATH, content: JSON.stringify(data, null, 2) + '\n' },
+        { path: CONFIG_PATH, content: withExcludes(cfg || '', off) }
+      ], 'Admin: update page order and visibility');
+    }).then(function () {
+      saved = snapshot(); busy(btn, false, 'Save'); changed();
+      setStatus('Saved. liniver.com updates in about a minute.', 'ok');
+    }).catch(function (e) {
+      busy(btn, false, 'Save'); changed();
+      setStatus('Couldn’t save — ' + (e.message || e) + (e.status === 422 ? ' (someone else changed the site at the same moment; press Save again)' : ''), 'bad');
+    });
+  });
+
+  // ---------- start ----------
+  if (!window.crypto || !crypto.subtle) {
+    show('v-lock'); $('l-go').disabled = true;
+    $('l-err').textContent = 'This page needs a secure connection. Open it as https://liniver.com/admin/';
+    return;
+  }
+  try { token = sessionStorage.getItem('liniver-admin'); } catch (e) {}
+  if (token) { openEditor(); }
+  else fetchKey().then(function (blob) { show(blob ? 'v-lock' : 'v-setup'); if (blob) $('l-pw').focus(); })
+    .catch(function () { show('v-lock'); });
+})();
+</script>
+</body>
+</html>

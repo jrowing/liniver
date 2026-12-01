@@ -1,21 +1,32 @@
 {% comment %}
   Scans the /classes/ folder and builds:
-    class_entries  – one string per resource: "title|||url|||description|||tag|||folder", sorted by title
-    class_folders  – folder names, ordered by _data/sections.yml first, then alphabetically
+    class_entries  – one string per resource: "title|||url|||description|||tag|||section|||path"
+    class_folders  – section names, ordered by _data/admin.json (or _data/sections.yml), then alphabetically
   A resource is either:
     classes/<folder>/<file>.<ext>        (any extension listed in _config.yml → listed_extensions)
     classes/<folder>/<subfolder>/index.html   (a multi-file mini-site; listed under the subfolder's name)
-  Files with front matter can set title, description, and `hidden: true` to stay unlisted.
+  Files with front matter can set title, description, and `hidden: true` to stay unlisted (unless admin.json lists them).
+
+  _data/admin.json is written by liniver.com/admin. For each item (keyed by path) it can set:
+    section – which homepage section it is shown under (defaults to its folder)
+    state   – "listed", "unlisted" (published but not on the homepage) or "off" (excluded in _config.yml)
+  Items appear in the order they're listed in admin.json; anything not listed follows, sorted by title.
 {% endcomment %}
 {% assign SEP = "|||" %}
+{% assign _admin_items = site.data.admin.items %}
+{% assign _skip = "" | split: "" %}
+{% for it in _admin_items %}{% if it.state == "unlisted" or it.state == "off" %}{% assign _skip = _skip | push: it.path %}{% endif %}{% endfor %}
 {% assign class_entries = "" | split: "" %}
 {% assign _found = "" | split: "" %}
 
 {% for f in site.pages %}
-  {% if f.hidden %}{% continue %}{% endif %}
   {% assign _p = f.path | prepend: "/" | replace: "//", "/" %}
   {% assign _parts = _p | split: "/" %}
   {% if _parts[1] != "classes" %}{% continue %}{% endif %}
+  {% assign _path = _p | remove_first: "/" %}
+  {% if _skip contains _path %}{% continue %}{% endif %}
+  {% assign _it = _admin_items | where: "path", _path | first %}
+  {% if f.hidden and _it.state != "listed" %}{% continue %}{% endif %}
   {% assign _fname = _parts.last %}
   {% assign _ext = _fname | split: "." | last | downcase %}
   {% if _parts.size == 4 and _fname != "index.html" %}
@@ -29,14 +40,17 @@
   {% assign _auto = _h | slice: 0 | upcase %}{% assign _rest = _h | slice: 1, 500 %}{% assign _auto = _auto | append: _rest %}
   {% assign _title = f.title | default: _auto | replace: SEP, " " %}
   {% assign _desc = f.description | default: "" | strip_newlines | replace: SEP, " " %}
-  {% assign _e = _title | append: SEP | append: f.url | append: SEP | append: _desc | append: SEP | append: _tag | append: SEP | append: _parts[2] %}
+  {% assign _sec = _parts[2] %}{% if _it and _it.section and _it.section != "" %}{% assign _sec = _it.section %}{% endif %}
+  {% assign _e = _title | append: SEP | append: f.url | append: SEP | append: _desc | append: SEP | append: _tag | append: SEP | append: _sec | append: SEP | append: _path %}
   {% assign class_entries = class_entries | push: _e %}
-  {% assign _found = _found | push: _parts[2] %}
+  {% assign _found = _found | push: _sec %}
 {% endfor %}
 
 {% for f in site.static_files %}
   {% assign _parts = f.relative_path | split: "/" %}
   {% if _parts[1] != "classes" %}{% continue %}{% endif %}
+  {% assign _path = f.relative_path | remove_first: "/" %}
+  {% if _skip contains _path %}{% continue %}{% endif %}
   {% assign _fname = _parts.last %}
   {% assign _ext = _fname | split: "." | last | downcase %}
   {% assign _url = f.relative_path %}
@@ -49,13 +63,28 @@
   {% unless site.listed_extensions contains _ext %}{% continue %}{% endunless %}
   {% assign _h = _raw | replace: "-", " " | replace: "_", " " %}
   {% assign _auto = _h | slice: 0 | upcase %}{% assign _rest = _h | slice: 1, 500 %}{% assign _auto = _auto | append: _rest | replace: SEP, " " %}
-  {% assign _e = _auto | append: SEP | append: _url | append: SEP | append: "" | append: SEP | append: _tag | append: SEP | append: _parts[2] %}
+  {% assign _sec = _parts[2] %}{% assign _it = _admin_items | where: "path", _path | first %}{% if _it and _it.section and _it.section != "" %}{% assign _sec = _it.section %}{% endif %}
+  {% assign _e = _auto | append: SEP | append: _url | append: SEP | append: "" | append: SEP | append: _tag | append: SEP | append: _sec | append: SEP | append: _path %}
   {% assign class_entries = class_entries | push: _e %}
-  {% assign _found = _found | push: _parts[2] %}
+  {% assign _found = _found | push: _sec %}
 {% endfor %}
 
 {% assign class_entries = class_entries | sort_natural %}
+
+{% comment %} Apply the admin order: items named in admin.json first (in that order), then the rest by title. {% endcomment %}
+{% if _admin_items.size > 0 %}
+  {% assign _ordered = "" | split: "" %}{% assign _used = "" | split: "" %}
+  {% for it in _admin_items %}
+    {% for e in class_entries %}{% assign x = e | split: SEP %}
+      {% if x[5] == it.path %}{% assign _ordered = _ordered | push: e %}{% assign _used = _used | push: x[5] %}{% break %}{% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% for e in class_entries %}{% assign x = e | split: SEP %}{% unless _used contains x[5] %}{% assign _ordered = _ordered | push: e %}{% endunless %}{% endfor %}
+  {% assign class_entries = _ordered %}
+{% endif %}
+
 {% assign _found = _found | uniq | sort_natural %}
+{% assign _section_list = site.data.admin.sections | default: site.data.sections %}
 {% assign class_folders = "" | split: "" %}
-{% for s in site.data.sections %}{% if _found contains s.folder %}{% assign class_folders = class_folders | push: s.folder %}{% endif %}{% endfor %}
+{% for s in _section_list %}{% if _found contains s.folder %}{% assign class_folders = class_folders | push: s.folder %}{% endif %}{% endfor %}
 {% for x in _found %}{% unless class_folders contains x %}{% assign class_folders = class_folders | push: x %}{% endunless %}{% endfor %}
