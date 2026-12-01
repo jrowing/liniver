@@ -24,6 +24,10 @@
     {
       "folder": "general",
       "label": "General"
+    },
+    {
+      "folder": "fun",
+      "label": "Fun"
     }
   ],
   "items": [
@@ -83,6 +87,21 @@
       "title": "Transition Metals Web Quest"
     },
     {
+      "path": "classes/y10/break-and-make-bonds.html",
+      "state": "listed",
+      "title": "Break and Make: Bond Energies"
+    },
+    {
+      "path": "classes/y10/energy-changes-start-here.html",
+      "state": "listed",
+      "title": "Energy Changes: Start Here"
+    },
+    {
+      "path": "classes/y10/hot-or-cold-energy-game.html",
+      "state": "listed",
+      "title": "Hot or Cold? Endothermic and Exothermic"
+    },
+    {
       "path": "classes/y11/antibiotic-resistance-web-quest.html",
       "state": "unlisted",
       "title": "Antibiotic Resistance Web Quest"
@@ -96,6 +115,16 @@
       "path": "classes/y11/stis-hiv-aids.html",
       "state": "unlisted",
       "title": "STIs, HIV and AIDS"
+    },
+    {
+      "path": "classes/y11/artificial-selection-game.html",
+      "state": "listed",
+      "title": "Shepherd's Choice: Artificial Selection Game"
+    },
+    {
+      "path": "classes/y11/artificial-selection-genetics.html",
+      "state": "listed",
+      "title": "Shepherd's Choice: Genetics"
     },
     {
       "path": "classes/y12/electric-fields-practice.html",
@@ -118,11 +147,6 @@
       "title": "Summer work"
     },
     {
-      "path": "classes/general/juggling-physics-lab.html",
-      "state": "unlisted",
-      "title": "Juggling Physics Lab"
-    },
-    {
       "path": "classes/general/mark-the-machine.html",
       "state": "listed",
       "title": "Mark the Machine"
@@ -138,19 +162,27 @@
       "title": "Next Steps Compass"
     },
     {
+      "path": "classes/general/year7_poster_site.html",
+      "state": "off",
+      "title": "Y7 Posters"
+    },
+    {
+      "path": "classes/general/juggling-physics-lab.html",
+      "state": "listed",
+      "title": "Juggling Physics Lab",
+      "section": "fun"
+    },
+    {
       "path": "classes/general/space_slideshow.html",
-      "state": "unlisted",
-      "title": "Space Slideshow"
+      "state": "listed",
+      "title": "Space Slideshow",
+      "section": "fun"
     },
     {
       "path": "classes/general/spurious-school-science.html",
-      "state": "unlisted",
-      "title": "Spurious School Science"
-    },
-    {
-      "path": "classes/general/year7_poster_site.html",
-      "state": "unlisted",
-      "title": "Y7 Posters"
+      "state": "listed",
+      "title": "Spurious School Science",
+      "section": "fun"
     }
   ]
 }

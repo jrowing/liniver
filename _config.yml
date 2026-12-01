@@ -21,4 +21,5 @@ exclude:
   - "Gemfile.lock"
   - "node_modules"
   - "vendor"
+  - "classes/general/year7_poster_site.html"
 # <<< admin:off
